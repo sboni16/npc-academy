@@ -1,4 +1,4 @@
-// Pulls the next 150 days of Court Reserve events into events.json (no personal data kept).
+// Pulls the next 120 days of Court Reserve events into events.json (no personal data kept).
 // Env: CR_USER, CR_PASS (Court Reserve API credentials), CR_BASE (default https://api.courtreserve.com)
 // ACADEMY_ONLY (default "1"): keep only events carrying the Court Reserve event tag named ACADEMY_TAG (default "Academy").
 //   Set ACADEMY_ONLY=0 to include every event (useful until the Academy events are tagged).
@@ -15,13 +15,25 @@ const type = e => {
   if (c === "League" || c === "Tournaments" || n.includes("dink and drinks")) return "event";
   return "clinic";
 };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function get(url, label) {             // retry 429/5xx with growing waits
+  for (let n = 0; n < 6; n++) {
+    const res = await fetch(url, { headers: { Authorization: auth } });
+    if (res.ok) return res;
+    if (res.status !== 429 && res.status < 500) throw new Error(`Court Reserve ${res.status} on ${label}`);
+    const wait = (Number(res.headers.get("retry-after")) || 0) * 1000 || 5000 * (n + 1);
+    console.log(`${res.status} on ${label}, waiting ${wait}ms`);
+    await sleep(wait);
+  }
+  throw new Error(`Court Reserve kept refusing ${label}`);
+}
 const seen = new Map();
 const start = new Date();
-for (let i = 0; i < 150; i++) {            // one day per call: responses are size-capped
+for (let i = 0; i < 120; i++) {            // one day per call: responses are size-capped
   const a = new Date(start); a.setDate(a.getDate() + i);
   const b = new Date(a); b.setDate(b.getDate() + 1);
-  const res = await fetch(`${BASE}/api/v1/eventcalendar/eventlist?startDate=${iso(a)}&endDate=${iso(b)}`, { headers: { Authorization: auth } });
-  if (!res.ok) throw new Error(`Court Reserve ${res.status} on ${iso(a)}`);
+  const res = await get(`${BASE}/api/v1/eventcalendar/eventlist?startDate=${iso(a)}&endDate=${iso(b)}`, iso(a));
+  await sleep(700);                          // stay under Court Reserve's rate limit
   for (const e of (await res.json()).Data || []) {
     if (ONLY && !TAG.test(JSON.stringify(e.TagsInfo || []))) continue;
     if (e.IsCanceled || e.StartDateTime.slice(0, 10) !== iso(a)) continue;
