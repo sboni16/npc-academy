@@ -1,4 +1,4 @@
-// Pulls the next 120 days of Court Reserve events into events.json (no personal data kept).
+// Pulls the next 150 days of Court Reserve events into events.json (no personal data kept).
 // Env: CR_USER, CR_PASS (Court Reserve API credentials), CR_BASE (default https://api.courtreserve.com)
 // ACADEMY_ONLY (default "1"): keep only events carrying the Court Reserve event tag named ACADEMY_TAG (default "Academy").
 //   Set ACADEMY_ONLY=0 to include every event (useful until the Academy events are tagged).
@@ -29,7 +29,7 @@ async function get(url, label) {             // retry 429/5xx with growing waits
 }
 const seen = new Map();
 const start = new Date();
-for (let i = 0; i < 120; i++) {            // one day per call: responses are size-capped
+for (let i = 0; i < 150; i++) {            // one day per call: responses are size-capped
   const a = new Date(start); a.setDate(a.getDate() + i);
   const b = new Date(a); b.setDate(b.getDate() + 1);
   const res = await get(`${BASE}/api/v1/eventcalendar/eventlist?startDate=${iso(a)}&endDate=${iso(b)}`, iso(a));
