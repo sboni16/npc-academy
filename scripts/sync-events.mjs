@@ -35,7 +35,7 @@ for (let i = 0; i < 120; i++) {            // one day per call: responses are si
   const res = await get(`${BASE}/api/v1/eventcalendar/eventlist?startDate=${iso(a)}&endDate=${iso(b)}`, iso(a));
   await sleep(700);                          // stay under Court Reserve's rate limit
   for (const e of (await res.json()).Data || []) {
-    if (ONLY && !TAG.test(JSON.stringify(e.TagsInfo || []))) continue;
+    if (ONLY && !TAG.test(JSON.stringify(e.TagsInfo || [])) && !/academy/i.test(e.EventName || "")) continue;   // tagged Academy, or named "The Academy: ..."
     if (e.IsCanceled || e.StartDateTime.slice(0, 10) !== iso(a)) continue;
     seen.set(e.ReservationId, [e.StartDateTime.slice(0, 10), e.StartDateTime.slice(11, 16), e.EndDateTime.slice(11, 16), type(e), e.EventName.replace(/\s+/g, " ").trim(), e.MaxRegistrants || 0, e.WaitlistCount || 0, e.ReservationId]);
   }
