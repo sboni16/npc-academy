@@ -9,7 +9,9 @@ const ONLY = process.env.ACADEMY_ONLY !== "0", TAG = new RegExp(process.env.ACAD
 const iso = d => d.toISOString().slice(0, 10);
 const type = e => {
   const n = e.EventName.toLowerCase(), c = e.EventCategoryName;
+  if (n.includes("camp")) return "camp";
   if (n.includes("junior")) return "junior";
+  if (/week \d+ adult program/.test(n)) return "pathway";
   if (c === "Program" || /assessment|series|skill rating/.test(n)) return "pathway";
   if (c === "Round Robin" || n.includes("round robin")) return "rr";
   if (c === "League" || c === "Tournaments" || n.includes("dink and drinks")) return "event";
