@@ -1,0 +1,175 @@
+/* The Academy @ USOP NPC: shared site behavior (nav order, Request info form, scrolling Next on court, new-tab links).
+   Loaded site-wide. Every part only acts when its elements exist on the page. */
+(function () {
+  var EVENTS = "https://raw.githubusercontent.com/sboni16/npc-academy/main/events.json";
+  var FORM = "/academy-request-info";
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+
+  /* ---------- styles ---------- */
+  var css = document.createElement("style");
+  css.textContent =
+    ".npcx .nxw{overflow:hidden;position:relative}" +
+    ".npcx .nxl{transition:transform .8s cubic-bezier(.4,0,.2,1);will-change:transform}" +
+    ".npcx .nxl.nt{transition:none}" +
+    ".npcx .nxw.rm{overflow-y:auto}" +
+    ".npcm{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px}" +
+    ".npcm.on{display:flex}" +
+    ".npcm-b{position:absolute;inset:0;background:rgba(10,36,63,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}" +
+    ".npcm-p{position:relative;width:min(560px,100%);height:min(740px,92vh);border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 30px 80px rgba(10,36,63,.45)}" +
+    ".npcm-p iframe{width:100%;height:100%;border:0;display:block}" +
+    ".npcm-x{position:absolute;top:12px;right:12px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(10,36,63,.1);color:#0a243f;font:400 24px/1 Inter,sans-serif;cursor:pointer}" +
+    ".npcm-x:hover{background:rgba(10,36,63,.18)}";
+  document.head.appendChild(css);
+
+  /* ---------- Request info modal ---------- */
+  var M, lastFocus;
+  function openForm(e) {
+    if (e) e.preventDefault();
+    if (!M) {
+      M = document.createElement("div");
+      M.className = "npcm";
+      M.innerHTML = '<div class="npcm-b"></div><div class="npcm-p" role="dialog" aria-modal="true" aria-label="Request info"><button class="npcm-x" aria-label="Close">&times;</button><iframe title="Request info form" src="' + FORM + '"></iframe></div>';
+      document.body.appendChild(M);
+      M.querySelector(".npcm-b").onclick = closeForm;
+      M.querySelector(".npcm-x").onclick = closeForm;
+    }
+    lastFocus = document.activeElement;
+    M.classList.add("on");
+    document.documentElement.style.overflow = "hidden";
+    M.querySelector(".npcm-x").focus();
+  }
+  function closeForm() {
+    if (!M) return;
+    M.classList.remove("on");
+    document.documentElement.style.overflow = "";
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeForm(); });
+  window.addEventListener("message", function (e) { if (e.data === "npc-close-form") closeForm(); });
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="mailto:academy@usopnpc.com"],a[href="#request"]');
+    if (a) openForm(e);
+  }, true);
+
+  /* ---------- external links open in a new tab ---------- */
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest(".npcx a[href]");
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    var h = a.getAttribute("href") || "";
+    if (!/^https?:/i.test(h)) return;
+    var u; try { u = new URL(h); } catch (x) { return; }
+    if (u.hostname.replace(/^www\./, "") === location.hostname.replace(/^www\./, "") || /(^|\.)usopnationalpickleballcenter\.com$/.test(u.hostname)) return;
+    e.preventDefault();
+    window.open(h, "_blank", "noopener");
+  }, true);
+
+  /* ---------- navigation order ---------- */
+  function nav() {
+    var links = [
+      ["Calendar", "/academy-calendar"],
+      ["Junior Programs", "/academy-junior-programs"],
+      ["Adult Programs", "/academy-adult-programs"],
+      ["Camps", "/academy-camps"],
+      ["About", "/academy-about"],
+      ["Back to National Pickleball Center", "https://www.usopnationalpickleballcenter.com/"]
+    ];
+    var h = links.map(function (n) {
+      var ext = /^https?:/.test(n[1]);
+      return '<a href="' + n[1] + '"' + (ext ? ' class="ext"' : "") + ">" + esc(n[0]) + (ext ? '<svg aria-hidden="true"><use href="#i-arrow"/></svg>' : "") + "</a>";
+    }).join("");
+    ["nl", "ns"].forEach(function (id) { var n = document.getElementById(id); if (n) n.innerHTML = h; });
+    [].forEach.call(document.querySelectorAll(".nbk"), function (b) {
+      b.textContent = "Request info";
+    });
+  }
+
+  /* ---------- scrolling Next on court ---------- */
+  var fmtDate = function (d, o) { return new Date(d + "T12:00:00").toLocaleDateString("en-US", o); };
+  var t12 = function (s) { var p = s.split(":"), h = +p[0]; return (h % 12 || 12) + ":" + p[1] + " " + (h < 12 ? "AM" : "PM"); };
+  var P2 = function (n) { return String(n).padStart(2, "0"); };
+
+  function entries(ev) {
+    var now = new Date(), k = now.getFullYear() + "-" + P2(now.getMonth() + 1) + "-" + P2(now.getDate()), t = P2(now.getHours()) + ":" + P2(now.getMinutes());
+    var map = {}, list = [];
+    ev.filter(function (r) { return r[0] > k || (r[0] === k && r[2] >= t); }).forEach(function (r) {
+      var name = String(r[4]).replace(/^The Academy:\s*/, ""), w = /Week (\d+)/.exec(name), base = name.split(" - ")[0], key;
+      if (r[3] === "camp") key = "c|" + r[0] + "|" + base;
+      else if (w) key = "w|" + w[1] + "|" + r[3];
+      else key = "o|" + r[0] + "|" + name;
+      var e = map[key];
+      if (!e) { e = map[key] = { d: r[0], t: r[1], title: base, type: r[3], n: 0, id: r[7], week: !!w, last: r[0] }; list.push(e); }
+      e.n++;
+      if (r[0] > e.last) e.last = r[0];
+    });
+    list.sort(function (a, b) { return (a.d + a.t + a.title).localeCompare(b.d + b.t + b.title); });
+    return list.slice(0, 12);
+  }
+
+  function row(e) {
+    var d = new Date(e.d + "T12:00:00"), sub, href, label, ext = false;
+    if (e.week) {
+      sub = fmtDate(e.d, { month: "short", day: "numeric" }) + (e.last !== e.d ? " – " + fmtDate(e.last, { month: "short", day: "numeric" }) : "") + " · Mon–Fri";
+      href = "/academy-calendar"; label = "View";
+    } else {
+      sub = t12(e.t) + (e.n > 1 ? " · " + e.n + " groups" : "");
+      if (e.type === "camp" && e.n === 1) { href = "https://app.courtreserve.com/Online/Events/Details/15895/" + e.id + "?resId=" + e.id; label = "Join"; ext = true; }
+      else { href = e.type === "camp" ? "/academy-camps" : "/academy-calendar"; label = e.type === "camp" ? "Details" : "View"; }
+    }
+    return '<div class="nu"><div class="d"><span>' + d.toLocaleDateString("en-US", { month: "short" }) + "</span>" + d.getDate() + "</div><div><b>" + esc(e.title) + "</b><em>" + esc(sub) + '</em></div><a class="btn sm" data-ripple' + (ext ? ' target="_blank" rel="noopener"' : "") + ' href="' + href + '">' + label + "</a></div>";
+  }
+
+  var timer, obs;
+  function ticker(nx, list) {
+    if (obs) obs.disconnect();
+    clearInterval(timer);
+    var rows = list.map(row), clone = rows.slice(0, 3).join("");
+    nx.innerHTML = '<small>Next on court</small><div class="nxw"><div class="nxl">' + rows.join("") + clone + "</div></div>";
+    var w = nx.querySelector(".nxw"), l = nx.querySelector(".nxl"), items = [].slice.call(l.children), n = list.length, i = 0;
+    function size() {
+      var best = 0;
+      for (var s = 0; s < n; s++) {
+        var a = items[s], b = items[Math.min(s + 2, items.length - 1)];
+        best = Math.max(best, b.offsetTop + b.offsetHeight - a.offsetTop);
+      }
+      w.style.height = best + "px";
+    }
+    size();
+    setTimeout(size, 500);
+    window.addEventListener("resize", size);
+    if (reduce || n <= 3) { if (n > 3) { w.classList.add("rm"); } return watch(nx, list); }
+    var paused = false;
+    function step() {
+      if (paused || document.hidden) return;
+      i++;
+      l.style.transform = "translateY(-" + (items[i].offsetTop - items[0].offsetTop) + "px)";
+      if (i === n) {
+        setTimeout(function () {
+          l.classList.add("nt"); l.style.transform = "translateY(0)"; i = 0;
+          void l.offsetHeight; l.classList.remove("nt");
+        }, 850);
+      }
+    }
+    timer = setInterval(step, 3600);
+    ["mouseenter", "focusin"].forEach(function (ev) { nx.addEventListener(ev, function () { paused = true; }); });
+    ["mouseleave", "focusout"].forEach(function (ev) { nx.addEventListener(ev, function () { paused = false; }); });
+    watch(nx, list);
+  }
+  /* the page's own script may redraw this box after we do; draw ours again if so */
+  function watch(nx, list) {
+    obs = new MutationObserver(function () { if (!nx.querySelector(".nxw")) ticker(nx, list); });
+    obs.observe(nx, { childList: true });
+  }
+
+  function nextUp() {
+    var nx = document.getElementById("nextup");
+    if (!nx) return;
+    fetch(EVENTS).then(function (r) { return r.json(); }).then(function (d) {
+      var list = entries(d.events || []);
+      if (list.length) ticker(nx, list);
+    }).catch(function () {});
+  }
+
+  function boot() { nav(); nextUp(); }
+  if (document.readyState === "complete") boot(); else addEventListener("load", boot);
+})();
