@@ -3,15 +3,17 @@
 (function () {
   var EVENTS = "https://raw.githubusercontent.com/sboni16/npc-academy/main/events.json";
   var FORM = "/academy-request-info";
+  var HOME = "/academy-v3", CAL = HOME + "#calendar";
+  var PATH = location.pathname, CAT = /junior/.test(PATH) ? "junior" : /adult/.test(PATH) ? "adult" : /camps/.test(PATH) ? "camp" : "home";
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
 
   /* ---------- styles ---------- */
   var css = document.createElement("style");
   css.textContent =
-    ".npcx .nxw{overflow:hidden;position:relative}" +
-    ".npcx .nxl{transition:transform .8s cubic-bezier(.4,0,.2,1);will-change:transform}" +
-    ".npcx .nxl.nt{transition:none}" +
+    ".npcx .nxw{overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(transparent 0,#000 7%,#000 93%,transparent 100%)}" +
+    ".npcx .nxl{will-change:transform}" +
+    ".npcx #tabs.hx{display:none}" +
     ".npcx .nxw.rm{overflow-y:auto}" +
     ".npcm{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px}" +
     ".npcm.on{display:flex}" +
@@ -67,7 +69,7 @@
   /* ---------- navigation order ---------- */
   function nav() {
     var links = [
-      ["Calendar", "/academy-calendar"],
+      ["Calendar", CAL],
       ["Junior Programs", "/academy-junior-programs"],
       ["Adult Programs", "/academy-adult-programs"],
       ["Camps", "/academy-camps"],
@@ -82,6 +84,17 @@
     [].forEach.call(document.querySelectorAll(".nbk"), function (b) {
       b.textContent = "Request info";
     });
+    [].forEach.call(document.querySelectorAll(".npcx .logo"), function (a) { a.setAttribute("href", HOME); });
+    [].forEach.call(document.querySelectorAll('.npcx a[href="/academy-calendar"]'), function (a) { a.setAttribute("href", CAL); });
+    /* Junior and Adult pages show only their own pathway */
+    if (CAT === "junior" || CAT === "adult") {
+      var tabs = document.getElementById("tabs");
+      if (tabs) {
+        var want = tabs.querySelector('[data-t="' + (CAT === "junior" ? "kids" : "adult") + '"]');
+        if (want) want.click();
+        tabs.classList.add("hx");
+      }
+    }
   }
 
   /* ---------- scrolling Next on court ---------- */
@@ -110,49 +123,51 @@
     var d = new Date(e.d + "T12:00:00"), sub, href, label, ext = false;
     if (e.week) {
       sub = fmtDate(e.d, { month: "short", day: "numeric" }) + (e.last !== e.d ? " – " + fmtDate(e.last, { month: "short", day: "numeric" }) : "") + " · Mon–Fri";
-      href = "/academy-calendar"; label = "View";
+      href = CAL; label = "View";
     } else {
       sub = t12(e.t) + (e.n > 1 ? " · " + e.n + " groups" : "");
       if (e.type === "camp" && e.n === 1) { href = "https://app.courtreserve.com/Online/Events/Details/15895/" + e.id + "?resId=" + e.id; label = "Join"; ext = true; }
-      else { href = e.type === "camp" ? "/academy-camps" : "/academy-calendar"; label = e.type === "camp" ? "Details" : "View"; }
+      else { href = e.type === "camp" ? "/academy-camps" : CAL; label = e.type === "camp" ? "Details" : "View"; }
     }
     return '<div class="nu"><div class="d"><span>' + d.toLocaleDateString("en-US", { month: "short" }) + "</span>" + d.getDate() + "</div><div><b>" + esc(e.title) + "</b><em>" + esc(sub) + '</em></div><a class="btn sm" data-ripple' + (ext ? ' target="_blank" rel="noopener"' : "") + ' href="' + href + '">' + label + "</a></div>";
   }
 
-  var timer, obs;
+  var raf, obs, onResize;
+  var SPEED = 15; /* pixels per second: slow and steady */
   function ticker(nx, list) {
     if (obs) obs.disconnect();
-    clearInterval(timer);
-    var rows = list.map(row), clone = rows.slice(0, 3).join("");
-    nx.innerHTML = '<small>Next on court</small><div class="nxw"><div class="nxl">' + rows.join("") + clone + "</div></div>";
-    var w = nx.querySelector(".nxw"), l = nx.querySelector(".nxl"), items = [].slice.call(l.children), n = list.length, i = 0;
+    cancelAnimationFrame(raf);
+    if (onResize) window.removeEventListener("resize", onResize);
+    var rows = list.map(row), n = list.length, scroll = !reduce && n > 3;
+    nx.innerHTML = '<small>Next on court</small><div class="nxw"><div class="nxl">' + rows.join("") + (scroll ? rows.join("") : "") + "</div></div>";
+    var w = nx.querySelector(".nxw"), l = nx.querySelector(".nxl"), items = [].slice.call(l.children), set = 0;
     function size() {
       var best = 0;
       for (var s = 0; s < n; s++) {
-        var a = items[s], b = items[Math.min(s + 2, items.length - 1)];
+        var a = items[s], b = items[Math.min(s + 2, n - 1)];
         best = Math.max(best, b.offsetTop + b.offsetHeight - a.offsetTop);
       }
       w.style.height = best + "px";
+      if (scroll) set = items[n].offsetTop - items[0].offsetTop;
     }
     size();
     setTimeout(size, 500);
-    window.addEventListener("resize", size);
-    if (reduce || n <= 3) { if (n > 3) { w.classList.add("rm"); } return watch(nx, list); }
-    var paused = false;
-    function step() {
-      if (paused || document.hidden) return;
-      i++;
-      l.style.transform = "translateY(-" + (items[i].offsetTop - items[0].offsetTop) + "px)";
-      if (i === n) {
-        setTimeout(function () {
-          l.classList.add("nt"); l.style.transform = "translateY(0)"; i = 0;
-          void l.offsetHeight; l.classList.remove("nt");
-        }, 850);
+    onResize = size;
+    window.addEventListener("resize", onResize);
+    if (!scroll) { if (n > 3) w.classList.add("rm"); return watch(nx, list); }
+    var pos = 0, last = 0, paused = false;
+    function frame(t) {
+      if (last && !paused && !document.hidden && set) {
+        pos += SPEED * Math.min(t - last, 80) / 1000;
+        if (pos >= set) pos -= set;
+        l.style.transform = "translate3d(0," + (-pos).toFixed(2) + "px,0)";
       }
+      last = t;
+      raf = requestAnimationFrame(frame);
     }
-    timer = setInterval(step, 3600);
-    ["mouseenter", "focusin"].forEach(function (ev) { nx.addEventListener(ev, function () { paused = true; }); });
-    ["mouseleave", "focusout"].forEach(function (ev) { nx.addEventListener(ev, function () { paused = false; }); });
+    raf = requestAnimationFrame(frame);
+    ["mouseenter", "focusin", "touchstart"].forEach(function (ev) { nx.addEventListener(ev, function () { paused = true; }, { passive: true }); });
+    ["mouseleave", "focusout", "touchend"].forEach(function (ev) { nx.addEventListener(ev, function () { paused = false; }, { passive: true }); });
     watch(nx, list);
   }
   /* the page's own script may redraw this box after we do; draw ours again if so */
