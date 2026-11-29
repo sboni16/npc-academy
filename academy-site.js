@@ -99,6 +99,10 @@
     ".npcx .nonet{margin:auto;text-align:center;padding:36px 24px;font-size:18px;color:var(--ink)}" +
     ".npcx .nonet small{display:block;margin-top:8px;font-size:15px;opacity:.75}" +
     ".npcx .calkey{display:flex;flex-wrap:wrap;gap:8px 18px;margin:16px 0 0;font-size:14px;color:var(--ink)}" +
+    "@media(max-width:700px){.npcx .month{padding:16px 10px}.npcx .dow,.npcx .pgrid{gap:4px}.npcx .dow span{font-size:11px;letter-spacing:0}" +
+    ".npcx .day{aspect-ratio:1/1;padding:4px 2px;align-items:center;justify-content:center;gap:4px;text-align:center;border-radius:12px;min-width:0}" +
+    ".npcx .day .n{font-size:18px;line-height:1}.npcx .day .pp{justify-content:center;gap:3px;flex-wrap:wrap;max-width:100%}" +
+    ".npcx .day .pp i{width:9px;height:9px;box-shadow:0 0 0 1.5px #fff}.npcx .day .pp b{font-size:10px;margin:0}.npcx .day.sel{transform:none}}" +
     ".npcx .calkey span{display:inline-flex;align-items:center;gap:7px}.npcx .calkey i{width:12px;height:12px;border-radius:50%;background:var(--c)}";
   document.head.appendChild(cc);
   function calFix() {
