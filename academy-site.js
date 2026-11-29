@@ -24,6 +24,37 @@
     ".npcm-x:hover{background:rgba(10,36,63,.18)}";
   document.head.appendChild(css);
 
+
+  /* ---------- photo focal points (keep faces in frame), lighter overlay ---------- */
+  var FOC = { "168A0950": "50% 62%", "168A1457": "50% 22%", "168A1075": "50% 35%", "168A1217": "45% 30%", "168A0987": "40% 45%", "168A1033": "35% 45%", "168A0941": "50% 72%", "168A1003": "45% 42%", "168A1111": "50% 38%", "168A1149": "45% 30%", "168A1377": "45% 30%" };
+  var fc = document.createElement("style");
+  fc.textContent = Object.keys(FOC).map(function (k) { return '.npcx img[src*="' + k + '"]{object-position:' + FOC[k] + "}"; }).join("") +
+    ".npcx .hbg:after{background:linear-gradient(100deg,rgba(7,26,46,.68) 8%,rgba(7,26,46,.26) 52%,rgba(7,26,46,.04)),linear-gradient(0deg,rgba(7,26,46,.5),transparent 28%)}" +
+    "@media(max-width:900px){.npcx .hbg:after{background:linear-gradient(180deg,rgba(7,26,46,.5),rgba(7,26,46,.4) 55%,rgba(7,26,46,.62))}.npcx .hero{min-height:90vh}}";
+  document.head.appendChild(fc);
+  var lite = function (u) { return /1217/.test(u) || /-p-\d+\.avif/.test(u) ? u : u.replace(/\.avif$/, "-p-800.avif"); };
+
+  /* ---------- calendar photo changes with the day of the week ---------- */
+  var DAYPIC = { Sunday: "g1", Monday: "ph3", Tuesday: "g5", Wednesday: "ph4", Thursday: "g9", Friday: "ph2", Saturday: "ph1" };
+  function dayPhotos() {
+    var im = document.getElementById("sph"), dw = document.getElementById("sdw");
+    if (!im || !dw || im.__dp) return;
+    im.__dp = 1;
+    var A = (window.NPC_CONFIG || {}).assets || {};
+    function set() {
+      var u = A[DAYPIC[(dw.textContent || "").trim()]];
+      if (!u) return;
+      u = lite(u);
+      if (im.getAttribute("src") !== u) im.setAttribute("src", u);
+    }
+    new MutationObserver(set).observe(im, { attributes: true, attributeFilter: ["src"] });
+    new MutationObserver(set).observe(dw, { childList: true, characterData: true, subtree: true });
+    set();
+  }
+  function lighten() {
+    [].forEach.call(document.querySelectorAll(".npcx .mas img"), function (i) { var u = i.getAttribute("src"); if (u) i.setAttribute("src", lite(u)); });
+  }
+
   /* ---------- Request info modal ---------- */
   var M, lastFocus;
   function openForm(e) {
@@ -201,6 +232,6 @@
     }).join("");
   }
 
-  function boot() { nav(); faqs(); nextUp(); }
+  function boot() { nav(); faqs(); nextUp(); dayPhotos(); lighten(); setTimeout(dayPhotos, 1200); }
   if (document.readyState === "complete") boot(); else addEventListener("load", boot);
 })();
