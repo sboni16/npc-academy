@@ -80,6 +80,67 @@
     return ok;
   }
 
+
+  /* ---------- calendar clarity: bigger type, one dot per kind, no bouncing ball ---------- */
+  var cc = document.createElement("style");
+  cc.textContent =
+    ".npcx .day.sn::after{display:none!important}" +
+    ".npcx .day .n{font-size:22px;font-weight:500}" +
+    ".npcx .dow span{font-size:13px;font-weight:600}" +
+    ".npcx .day .pp{gap:5px;align-items:center}" +
+    ".npcx .day .pp i{width:12px;height:12px;box-shadow:0 0 0 2px #fff}" +
+    ".npcx .day .pp b{font:600 12px Inter,sans-serif;color:inherit;margin-left:2px}" +
+    ".npcx .day.has{background:#fff;border:2px solid rgba(10,36,63,.22)}" +
+    ".npcx .day.sel{border-color:var(--ink)}" +
+    ".npcx .ev b{font-size:17px}.npcx .ev span{font-size:15px;color:var(--ink);opacity:.8}" +
+    ".npcx .ev .ic{width:50px;height:50px}.npcx .ev .ic svg{width:26px;height:26px}" +
+    ".npcx .ev{border-left:6px solid var(--c);padding:15px 16px}" +
+    ".npcx .ev .btn.sm{font-size:15px;padding:11px 20px}" +
+    ".npcx .nonet{margin:auto;text-align:center;padding:36px 24px;font-size:18px;color:var(--ink)}" +
+    ".npcx .nonet small{display:block;margin-top:8px;font-size:15px;opacity:.75}" +
+    ".npcx .calkey{display:flex;flex-wrap:wrap;gap:8px 18px;margin:16px 0 0;font-size:14px;color:var(--ink)}" +
+    ".npcx .calkey span{display:inline-flex;align-items:center;gap:7px}.npcx .calkey i{width:12px;height:12px;border-radius:50%;background:var(--c)}";
+  document.head.appendChild(cc);
+  function calFix() {
+    var g = document.getElementById("grid");
+    if (g && !g.__cf) {
+      g.__cf = 1;
+      var fixDays = function () {
+        [].forEach.call(g.querySelectorAll(".day"), function (d) {
+          var pp = d.querySelector(".pp");
+          if (!pp || d.__d) return;
+          d.__d = 1;
+          if (d.classList.contains("sn")) {
+            var i = document.createElement("i"); i.style.setProperty("--c", "var(--pathway)"); i.title = "Academy Pathway";
+            pp.appendChild(i); d.classList.add("has");
+          }
+          var n = pp.querySelectorAll("i").length;
+          if (n > 1) { var b = document.createElement("b"); b.textContent = n; pp.appendChild(b); }
+        });
+      };
+      new MutationObserver(fixDays).observe(g, { childList: true });
+      fixDays();
+      if (!document.getElementById("calkey")) {
+        var k = document.createElement("div"); k.id = "calkey"; k.className = "calkey";
+        k.innerHTML = '<span><i style="--c:var(--pathway)"></i>Academy Pathway (Mon–Fri)</span><span><i style="--c:var(--camp)"></i>Camps</span><span><i style="--c:var(--clinic)"></i>Clinics</span><span><i style="--c:var(--rr)"></i>Round robins</span><span><i style="--c:var(--junior)"></i>Juniors</span><span><i style="--c:var(--event)"></i>Leagues &amp; events</span>';
+        g.parentNode.insertBefore(k, g.nextSibling);
+      }
+    }
+    var l = document.getElementById("list");
+    if (l && !l.__cf) {
+      l.__cf = 1;
+      var fixList = function () {
+        var evs = l.querySelectorAll(".ev"), em = l.querySelector(".empty");
+        var onlyPath = evs.length === 1 && evs[0].querySelector('a[href="#season"]');
+        if (em || onlyPath) {
+          l.innerHTML = '<div class="nonet">Nothing scheduled this day.<small>Pick a day with a colored dot.</small></div>';
+        }
+      };
+      new MutationObserver(function () { if (!l.querySelector(".nonet")) fixList(); }).observe(l, { childList: true });
+      fixList();
+    }
+  }
+
   /* ---------- Request info modal ---------- */
   var M, lastFocus;
   function openForm(e) {
@@ -257,6 +318,6 @@
     }).join("");
   }
 
-  function boot() { solidIcons(); setTimeout(solidIcons, 300); nav(); faqs(); nextUp(); dayPhotos(); lighten(); setTimeout(dayPhotos, 1200); }
+  function boot() { calFix(); setTimeout(calFix, 800); solidIcons(); setTimeout(solidIcons, 300); nav(); faqs(); nextUp(); dayPhotos(); lighten(); setTimeout(dayPhotos, 1200); }
   if (document.readyState === "complete") boot(); else addEventListener("load", boot);
 })();
