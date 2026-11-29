@@ -55,6 +55,31 @@
     [].forEach.call(document.querySelectorAll(".npcx .mas img"), function (i) { var u = i.getAttribute("src"); if (u) i.setAttribute("src", lite(u)); });
   }
 
+
+  /* ---------- solid icon set (replaces the thin outline icons) ---------- */
+  var NS = {
+    ball: ['fill="currentColor" stroke="none"', '<path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 8.7a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6zM8 7.2a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6zm8 0a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6zM8 14.2a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6zm8 0a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6z"/>'],
+    paddle: ['fill="currentColor" stroke="none"', '<g transform="rotate(40 12 12)"><rect x="6" y="1.5" width="12" height="14.5" rx="5.5"/><rect x="10.6" y="15.5" width="2.8" height="7" rx="1.2"/></g>'],
+    cal: ['fill="currentColor" stroke="none"', '<path fill-rule="evenodd" d="M6.5 4.5h11A3.5 3.5 0 0 1 21 8v10.5a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 18.5V8a3.5 3.5 0 0 1 3.5-3.5zM4.8 10.2v8.3c0 .9.8 1.7 1.7 1.7h11c.9 0 1.7-.8 1.7-1.7v-8.3z"/><rect x="7.2" y="2" width="2" height="5" rx="1"/><rect x="14.8" y="2" width="2" height="5" rx="1"/>'],
+    trophy: ['fill="currentColor" stroke="none"', '<path d="M6.5 3h11v6.2a5.5 5.5 0 0 1-4.6 5.4V18H16v2.5H8V18h3.1v-3.4A5.5 5.5 0 0 1 6.5 9.2z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M6.5 5H4v2.2A3.3 3.3 0 0 0 7 10.5M17.5 5H20v2.2a3.3 3.3 0 0 1-3 3.3"/>'],
+    bolt: ['fill="currentColor" stroke="none"', '<path d="M13.8 2 4.5 13.6h6L9.2 22l10.3-12.1h-6.3z"/>'],
+    star: ['fill="currentColor" stroke="none"', '<path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.3l-5.6 2.9 1.1-6.3L2.9 9.5l6.3-.9z"/>'],
+    kid: ['fill="currentColor" stroke="none"', '<circle cx="12" cy="7.5" r="4.2"/><path d="M4.5 21.5c0-4.6 3.2-7.8 7.5-7.8s7.5 3.2 7.5 7.8z"/>'],
+    heart: ['fill="currentColor" stroke="none"', '<path d="M12 21.5S3 16.2 3 9.8A4.8 4.8 0 0 1 12 7.6a4.8 4.8 0 0 1 9 2.2c0 6.4-9 11.7-9 11.7z"/>'],
+    sun: ['fill="currentColor" stroke="none"', '<circle cx="12" cy="12" r="4.8"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/>']
+  };
+  function solidIcons() {
+    var ok = 0;
+    Object.keys(NS).forEach(function (k) {
+      var sy = document.getElementById("i-" + k);
+      if (!sy || sy.__s) return;
+      sy.__s = 1; ok++;
+      sy.setAttribute("fill", "currentColor"); sy.setAttribute("stroke", "none");
+      sy.innerHTML = NS[k][1];
+    });
+    return ok;
+  }
+
   /* ---------- Request info modal ---------- */
   var M, lastFocus;
   function openForm(e) {
@@ -232,6 +257,6 @@
     }).join("");
   }
 
-  function boot() { nav(); faqs(); nextUp(); dayPhotos(); lighten(); setTimeout(dayPhotos, 1200); }
+  function boot() { solidIcons(); setTimeout(solidIcons, 300); nav(); faqs(); nextUp(); dayPhotos(); lighten(); setTimeout(dayPhotos, 1200); }
   if (document.readyState === "complete") boot(); else addEventListener("load", boot);
 })();
