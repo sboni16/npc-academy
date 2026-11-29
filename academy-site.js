@@ -185,6 +185,22 @@
     }).catch(function () {});
   }
 
-  function boot() { nav(); nextUp(); }
+
+  /* ---------- FAQs that match each category page ---------- */
+  var SIGN = ["How do I sign up?", "Pick a session on the calendar and tap Join or Sign up. You will finish registration securely on Court Reserve."];
+  var FAQS = {
+    junior: [["Who are the junior programs for?", "Players ages 4 to 18, from a first rally to elite junior training. Groups are set by age and level."], ["How big are the groups?", "One coach for every eight players, so every junior gets real coaching and real reps."], ["When do junior programs run?", "The Academy Pathway runs Monday to Friday, January 4 through April 16."], SIGN],
+    adult: [["Which level is right for me?", "Groups start with NPC Start for newer players and run through Competitive, Tournament, Advanced and Elite (3.0 to 5.0), plus NPC Pro and a Senior Pro track. Not sure? Request info and we will point you to a group."], ["When do adult programs run?", "The Academy Pathway runs Monday to Friday, January 4 through April 16."], ["Is there a program for players 50 and over?", "Yes. NPC 50+ includes beginner classes, competitive groups, tournament teams, social leagues and travel tournaments."], SIGN],
+    camp: [["How do the camps work?", "Camp #1 ran four days with 2.5 hours of coaching each day, 10 hours in total, in two groups (3.0\u20133.75 and 3.75\u20134.5) with three pros per group."], ["When is the next camp?", "See Next camps above for dates, times, groups and sign-up links."], ["How many players per coach?", "Camps are small groups with a 1:8 coach ratio and a pro on every court."], SIGN]
+  };
+  function faqs() {
+    var f = document.getElementById("faqs"), Q = FAQS[CAT];
+    if (!f || !Q) return;
+    f.innerHTML = Q.map(function (q) {
+      return '<div class="glass fq rv in"><button aria-expanded="false">' + esc(q[0]) + '<svg aria-hidden="true"><use href="#i-plus"/></svg></button><div><p>' + esc(q[1]) + "</p></div></div>";
+    }).join("");
+  }
+
+  function boot() { nav(); faqs(); nextUp(); }
   if (document.readyState === "complete") boot(); else addEventListener("load", boot);
 })();
