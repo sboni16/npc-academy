@@ -146,6 +146,25 @@
   }
 
 
+
+  var mobileCss =
+    "@media(max-width:900px){.npcx .rv{opacity:1!important;transform:none!important}" +
+    ".npcx section{padding:60px 0}.npcx .wrap{padding:0 18px}" +
+    ".npcx .wrap>.rv,.npcx .final .wrap,.npcx .path .wrap>.rv{text-align:center}" +
+    ".npcx .eyebrow{justify-content:center}.npcx .lead{margin-left:auto;margin-right:auto;font-size:18px}" +
+    ".npcx h2{font-size:clamp(30px,8vw,40px)}" +
+    ".npcx .hero .wrap{text-align:center;justify-items:center}.npcx .hero .cta{justify-content:center}.npcx .nextup{justify-self:center}" +
+    ".npcx .coach{text-align:center}.npcx .coach .av{margin-left:auto;margin-right:auto}" +
+    ".npcx .track{grid-template-columns:1fr!important;gap:10px!important;margin-top:24px!important}" +
+    ".npcx .track:before,.npcx .fill{display:none}" +
+    ".npcx .pstep{display:grid;grid-template-columns:60px 1fr;gap:0 14px;align-items:center;text-align:left;padding:12px 14px;background:#fff;border:2px solid var(--line);border-radius:18px;width:100%}" +
+    ".npcx .pstep.is-on{border-color:var(--ink);box-shadow:0 0 0 3px rgba(11,213,43,.45)}" +
+    ".npcx .pstep .nd{grid-row:1/3;margin:0;width:52px;height:52px}.npcx .pstep.is-on .nd{box-shadow:none}" +
+    ".npcx .pstep b{font-size:20px}.npcx .pstep span{display:block!important;font-size:15px;color:var(--ink);opacity:.8}" +
+    ".npcx .detail{text-align:center;padding:24px 18px;justify-items:center}.npcx .detail h3{font-size:30px}.npcx .detail p{font-size:17px}" +
+    ".npcx .fq button{font-size:18px;padding:18px}.npcx .fq div p{font-size:16px;padding:0 18px 18px}" +
+    ".npcx .tabs{display:flex;max-width:100%}.npcx .tabs button{flex:1;padding:12px 10px}}";
+
   /* ---------- week-by-week calendar view ---------- */
   var wcss = document.createElement("style");
   wcss.textContent =
@@ -153,19 +172,21 @@
     ".npcx .wkbar{display:flex;justify-content:flex-end;margin-bottom:12px}" +
     ".npcx .wkbar button{font:600 15px Inter,sans-serif;padding:10px 18px;border-radius:999px;background:var(--soft2);color:var(--ink)}" +
     ".npcx .wkbar button:hover{background:var(--ink);color:#fff}" +
-    ".npcx .wkh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}" +
-    ".npcx .wkh h3{font-size:34px}.npcx .wkh p{font-size:17px;color:var(--ink);opacity:.8;margin-top:2px}" +
-    ".npcx .wkn{display:flex;gap:10px;margin-bottom:16px}" +
-    ".npcx .wkn button{flex:1;font:600 17px Inter,sans-serif;padding:14px 10px;border-radius:16px;background:var(--ink);color:#fff}" +
-    ".npcx .wkn button:disabled{opacity:.3;cursor:default}" +
-    ".npcx .wd{display:grid;grid-template-columns:86px 1fr auto;gap:14px;align-items:center;width:100%;text-align:left;padding:14px 16px;margin-bottom:10px;border-radius:18px;background:rgba(10,36,63,.05);border:2px solid transparent;color:var(--ink)}" +
+    ".npcx .wkh{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-bottom:10px}" +
+    ".npcx .wkh h3{font-size:26px;text-align:center}.npcx .wkh p{font-size:15px;color:var(--ink);opacity:.85;margin-top:0;text-align:center}" +
+    ".npcx .wkh button{font:600 22px Inter,sans-serif;width:52px;height:52px;border-radius:14px;background:var(--ink);color:#fff;line-height:1}" +
+    ".npcx .wkh button:disabled{opacity:.25;cursor:default}" +
+    ".npcx .wd{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;padding:8px 12px;margin-bottom:6px;border-radius:14px;background:rgba(10,36,63,.05);border:2px solid transparent;color:var(--ink)}" +
     ".npcx .wd.has{background:#fff;border-color:rgba(10,36,63,.22)}" +
     ".npcx .wd.sel{border-color:var(--ink);box-shadow:0 0 0 3px var(--green)}" +
-    ".npcx .wd .dd b{display:block;font:500 24px Oswald,sans-serif;line-height:1.1}.npcx .wd .dd span{font-size:15px;opacity:.8}" +
-    ".npcx .wd .it{display:flex;align-items:center;gap:9px;font-size:16px;line-height:1.35;padding:2px 0}" +
-    ".npcx .wd .it i{width:13px;height:13px;border-radius:50%;flex:none;background:var(--c)}" +
-    ".npcx .wd .none{font-size:16px;opacity:.6}.npcx .wd .go{font-size:26px;opacity:.5}" +
-    "@media(max-width:700px){.npcx .wd{grid-template-columns:64px 1fr auto;padding:12px;gap:10px}.npcx .wd .dd b{font-size:21px}.npcx .wkh h3{font-size:28px}}";
+    ".npcx .wd .dd b{display:block;font:500 20px Oswald,sans-serif;line-height:1.1}.npcx .wd .dd span{font-size:14px;opacity:.85}" +
+    ".npcx .wd .it{display:flex;align-items:center;gap:8px;font-size:16px;line-height:1.25;padding:1px 0}" +
+    ".npcx .wd .it i{width:12px;height:12px;border-radius:50%;flex:none;background:var(--c)}" +
+    ".npcx .wd .none{font-size:15px;opacity:.55}.npcx .wd .go{font-size:24px;opacity:.5}" +
+    ".npcx .month.wkon{padding:16px}" +
+    "@media(max-width:900px){.npcx .side{min-height:0}.npcx .plist{max-height:none}}" +
+    "@media(max-width:700px){.npcx .wd{grid-template-columns:58px 1fr auto;padding:8px 10px;gap:8px}.npcx .wd .dd b{font-size:18px}.npcx .wkh h3{font-size:22px}}" +
+    mobileCss;
   document.head.appendChild(wcss);
   var TN = { camp: "Camp", clinic: "Clinic", pathway: "Program", rr: "Round robin", junior: "Juniors", event: "Event" };
   function weekView() {
@@ -205,14 +226,13 @@
       var s6 = new Date(s0); s6.setDate(s6.getDate() + 6);
       var cur = grid.querySelector(".day.sel"), selK = cur ? cur.dataset.k : "";
       var fm = function (d) { return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
-      var h = '<div class="wkh"><div><h3>Week ' + (wk + 1) + ' <small style="font-size:.55em;opacity:.6">of ' + total + '</small></h3><p>' + fm(s0) + " – " + fm(s6) + "</p></div></div>" +
-        '<div class="wkn"><button type="button" data-w="-1"' + (wk ? "" : " disabled") + '>‹ Previous week</button><button type="button" data-w="1"' + (wk < total - 1 ? "" : " disabled") + ">Next week ›</button></div>";
+      var h = '<div class="wkh"><button type="button" data-w="-1" aria-label="Previous week"' + (wk ? "" : " disabled") + '>‹</button><div><h3>Week ' + (wk + 1) + ' of ' + total + '</h3><p>' + fm(s0) + " – " + fm(s6) + '</p></div><button type="button" data-w="1" aria-label="Next week"' + (wk < total - 1 ? "" : " disabled") + ">›</button></div>";
       for (var i = 0; i < 7; i++) {
         var d = new Date(s0); d.setDate(d.getDate() + i); var k = KK(d), its = raw.filter(function (r) { return r[0] == k && (f == "all" || r[3] == f); });
         var lines = [];
         if (inS(k) && (f == "all" || f == "pathway")) lines.push('<div class="it"><i style="--c:var(--pathway)"></i><span><b>Academy Pathway</b> · Mon–Fri training</span></div>');
-        its.slice(0, 4).forEach(function (r) { lines.push('<div class="it"><i style="--c:var(--' + r[3] + ',var(--ink))"></i><span><b>' + esc2(r[4]) + "</b> · " + t12(r[1]) + "</span></div>"); });
-        if (its.length > 4) lines.push('<div class="it"><span>+ ' + (its.length - 4) + " more</span></div>");
+        its.slice(0, lines.length ? 1 : 2).forEach(function (r) { lines.push('<div class="it"><i style="--c:var(--' + r[3] + ',var(--ink))"></i><span><b>' + esc2(r[4]) + "</b> · " + t12(r[1]) + "</span></div>"); });
+        var shown = Math.min(its.length, lines.length > 1 ? 1 : 2) ; if (its.length > shown) lines.push('<div class="it"><span>+ ' + (its.length - shown) + " more"+'</span></div>');
         h += '<button type="button" class="wd' + (lines.length ? " has" : "") + (k == selK ? " sel" : "") + '" data-k="' + k + '"><div class="dd"><b>' + d.toLocaleDateString("en-US", { weekday: "short" }) + "</b><span>" + fm(d) + "</span></div><div>" + (lines.join("") || '<div class="none">Nothing scheduled</div>') + '</div><div class="go">›</div></button>';
       }
       box.innerHTML = h;
@@ -226,6 +246,12 @@
     return true;
   }
   function wvBoot() { var n = 0, t = setInterval(function () { if (weekView() || ++n > 60) clearInterval(t); }, 500); }
+
+
+  window.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('#detail a[href="#calendar"]');
+    if (a) { e.preventDefault(); e.stopImmediatePropagation(); location.href = CAL; }
+  }, true);
 
   /* ---------- Request info modal ---------- */
   var M, lastFocus;
