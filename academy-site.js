@@ -105,6 +105,17 @@
     ".npcx .day .pp i{width:9px;height:9px;box-shadow:0 0 0 1.5px #fff}.npcx .day .pp b{font-size:10px;margin:0}.npcx .day.sel{transform:none}}" +
     ".npcx .calkey span{display:inline-flex;align-items:center;gap:7px}.npcx .calkey i{width:12px;height:12px;border-radius:50%;background:var(--c)}";
   document.head.appendChild(cc);
+
+  var lc = document.createElement("style");
+  lc.textContent =
+    ".npcx .day .pp{display:none!important}" +
+    ".npcx .day{aspect-ratio:auto;min-height:86px;justify-content:flex-start;gap:6px}" +
+    ".npcx .day .lbl{display:flex;align-items:center;gap:4px;max-width:100%;padding:3px 6px;border-radius:8px;border-left:5px solid var(--c);background:color-mix(in srgb,var(--c) 16%,#fff);color:#0a243f;font:600 13px/1.2 Inter,sans-serif}" +
+    ".npcx .day .lbl em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.npcx .day .lbl u{text-decoration:none;font-weight:700}" +
+    ".npcx .day.sel .lbl{background:#fff}" +
+    "@media(max-width:700px){.npcx .day{min-height:58px;gap:3px;padding:4px 2px}.npcx .day .lbl{padding:0;border-left:0;border-radius:6px;width:80%;height:8px;background:var(--c);justify-content:center}" +
+    ".npcx .day .lbl em{display:none}.npcx .day .lbl u{display:none}}";
+  document.head.appendChild(lc);
   function calFix() {
     var g = document.getElementById("grid");
     if (g && !g.__cf) {
@@ -118,8 +129,14 @@
             var i = document.createElement("i"); i.style.setProperty("--c", "var(--pathway)"); i.title = "Academy Pathway";
             pp.appendChild(i); d.classList.add("has");
           }
-          var n = pp.querySelectorAll("i").length;
-          if (n > 1) { var b = document.createElement("b"); b.textContent = n; pp.appendChild(b); }
+          var kinds = [].map.call(pp.querySelectorAll("i"), function (i) { return (i.style.getPropertyValue("--c").match(/--(\w+)/) || [])[1]; }).filter(Boolean);
+          if (kinds.length) {
+            var NM = { camp: "Camp", clinic: "Clinic", pathway: "Pathway", rr: "Round robin", junior: "Juniors", event: "Event" };
+            var main = kinds.filter(function (x) { return x != "pathway"; })[0] || kinds[0];
+            var l = document.createElement("span"); l.className = "lbl"; l.style.setProperty("--c", "var(--" + main + ")");
+            l.innerHTML = "<em>" + NM[main] + "</em>" + (kinds.length > 1 ? "<u>+" + (kinds.length - 1) + "</u>" : "");
+            d.appendChild(l);
+          }
         });
       };
       new MutationObserver(fixDays).observe(g, { childList: true });
