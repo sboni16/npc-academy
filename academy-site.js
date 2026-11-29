@@ -145,6 +145,88 @@
     }
   }
 
+
+  /* ---------- week-by-week calendar view ---------- */
+  var wcss = document.createElement("style");
+  wcss.textContent =
+    ".npcx .month.wkon .mh,.npcx .month.wkon .dow,.npcx .month.wkon #grid{display:none}" +
+    ".npcx .wkbar{display:flex;justify-content:flex-end;margin-bottom:12px}" +
+    ".npcx .wkbar button{font:600 15px Inter,sans-serif;padding:10px 18px;border-radius:999px;background:var(--soft2);color:var(--ink)}" +
+    ".npcx .wkbar button:hover{background:var(--ink);color:#fff}" +
+    ".npcx .wkh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}" +
+    ".npcx .wkh h3{font-size:34px}.npcx .wkh p{font-size:17px;color:var(--ink);opacity:.8;margin-top:2px}" +
+    ".npcx .wkn{display:flex;gap:10px;margin-bottom:16px}" +
+    ".npcx .wkn button{flex:1;font:600 17px Inter,sans-serif;padding:14px 10px;border-radius:16px;background:var(--ink);color:#fff}" +
+    ".npcx .wkn button:disabled{opacity:.3;cursor:default}" +
+    ".npcx .wd{display:grid;grid-template-columns:86px 1fr auto;gap:14px;align-items:center;width:100%;text-align:left;padding:14px 16px;margin-bottom:10px;border-radius:18px;background:rgba(10,36,63,.05);border:2px solid transparent;color:var(--ink)}" +
+    ".npcx .wd.has{background:#fff;border-color:rgba(10,36,63,.22)}" +
+    ".npcx .wd.sel{border-color:var(--ink);box-shadow:0 0 0 3px var(--green)}" +
+    ".npcx .wd .dd b{display:block;font:500 24px Oswald,sans-serif;line-height:1.1}.npcx .wd .dd span{font-size:15px;opacity:.8}" +
+    ".npcx .wd .it{display:flex;align-items:center;gap:9px;font-size:16px;line-height:1.35;padding:2px 0}" +
+    ".npcx .wd .it i{width:13px;height:13px;border-radius:50%;flex:none;background:var(--c)}" +
+    ".npcx .wd .none{font-size:16px;opacity:.6}.npcx .wd .go{font-size:26px;opacity:.5}" +
+    "@media(max-width:700px){.npcx .wd{grid-template-columns:64px 1fr auto;padding:12px;gap:10px}.npcx .wd .dd b{font-size:21px}.npcx .wkh h3{font-size:28px}}";
+  document.head.appendChild(wcss);
+  var TN = { camp: "Camp", clinic: "Clinic", pathway: "Program", rr: "Round robin", junior: "Juniors", event: "Event" };
+  function weekView() {
+    var grid = document.getElementById("grid"), raw = window.__raw;
+    if (!grid || !raw || !grid.querySelector(".day") || grid.__wv) return false;
+    grid.__wv = 1;
+    var month = grid.parentNode, esc2 = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    var KK = function (d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+    var D = function (k) { return new Date(k + "T12:00:00"); };
+    var now = new Date(), tk = KK(now);
+    var dates = raw.map(function (r) { return r[0]; }).sort();
+    var up = dates.filter(function (k) { return k >= tk; })[0] || tk;
+    var first = D(up); first.setDate(first.getDate() - first.getDay());
+    var lastK = dates[dates.length - 1] || up, last = D(lastK > "2027-04-16" ? lastK : "2027-04-16");
+    var total = Math.min(40, Math.max(1, Math.ceil((last - first) / 6048e5) + 1)), wk = 0;
+    var flt = function () { var c = document.querySelector("#chips .chip.is-on"); return c ? c.dataset.f : "all"; };
+    var inS = function (k) { var d = D(k), w = d.getDay(); return k >= "2027-01-04" && k <= "2027-04-16" && w > 0 && w < 6; };
+    var bar = document.createElement("div"); bar.className = "wkbar"; bar.innerHTML = '<button type="button"></button>';
+    var box = document.createElement("div"); box.id = "wk";
+    month.insertBefore(box, month.firstChild); month.insertBefore(bar, box);
+    var tg = bar.firstChild, on = true;
+    function mode() { month.classList.toggle("wkon", on); box.style.display = on ? "" : "none"; tg.textContent = on ? "Show full month" : "Show week by week"; }
+    tg.onclick = function () { on = !on; mode(); if (on) draw(); };
+    function pick(k) {
+      var sp = document.getElementById("pv"), sn = document.getElementById("nx"), n = 0;
+      while (!grid.querySelector('[data-k="' + k + '"]') && n++ < 30) {
+        var cm = document.getElementById("mt").textContent, tgt = D(k).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+        var a = new Date(cm + " 1"), b = new Date(tgt + " 1");
+        (b < a ? sp : sn).click();
+      }
+      var c = grid.querySelector('[data-k="' + k + '"]'); if (c) c.click();
+      draw();
+      if (window.innerWidth < 900) { var sd = document.querySelector(".npcx .side"); if (sd) sd.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    }
+    function draw() {
+      var f = flt(), s0 = new Date(first); s0.setDate(s0.getDate() + wk * 7);
+      var s6 = new Date(s0); s6.setDate(s6.getDate() + 6);
+      var cur = grid.querySelector(".day.sel"), selK = cur ? cur.dataset.k : "";
+      var fm = function (d) { return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
+      var h = '<div class="wkh"><div><h3>Week ' + (wk + 1) + ' <small style="font-size:.55em;opacity:.6">of ' + total + '</small></h3><p>' + fm(s0) + " – " + fm(s6) + "</p></div></div>" +
+        '<div class="wkn"><button type="button" data-w="-1"' + (wk ? "" : " disabled") + '>‹ Previous week</button><button type="button" data-w="1"' + (wk < total - 1 ? "" : " disabled") + ">Next week ›</button></div>";
+      for (var i = 0; i < 7; i++) {
+        var d = new Date(s0); d.setDate(d.getDate() + i); var k = KK(d), its = raw.filter(function (r) { return r[0] == k && (f == "all" || r[3] == f); });
+        var lines = [];
+        if (inS(k) && (f == "all" || f == "pathway")) lines.push('<div class="it"><i style="--c:var(--pathway)"></i><span><b>Academy Pathway</b> · Mon–Fri training</span></div>');
+        its.slice(0, 4).forEach(function (r) { lines.push('<div class="it"><i style="--c:var(--' + r[3] + ',var(--ink))"></i><span><b>' + esc2(r[4]) + "</b> · " + t12(r[1]) + "</span></div>"); });
+        if (its.length > 4) lines.push('<div class="it"><span>+ ' + (its.length - 4) + " more</span></div>");
+        h += '<button type="button" class="wd' + (lines.length ? " has" : "") + (k == selK ? " sel" : "") + '" data-k="' + k + '"><div class="dd"><b>' + d.toLocaleDateString("en-US", { weekday: "short" }) + "</b><span>" + fm(d) + "</span></div><div>" + (lines.join("") || '<div class="none">Nothing scheduled</div>') + '</div><div class="go">›</div></button>';
+      }
+      box.innerHTML = h;
+    }
+    box.addEventListener("click", function (e) {
+      var n = e.target.closest("[data-w]"); if (n) { wk = Math.max(0, Math.min(total - 1, wk + (+n.dataset.w))); draw(); return; }
+      var r = e.target.closest(".wd"); if (r) pick(r.dataset.k);
+    });
+    var ch = document.getElementById("chips"); if (ch) ch.addEventListener("click", function () { setTimeout(function () { if (on) draw(); }, 60); });
+    mode(); draw();
+    return true;
+  }
+  function wvBoot() { var n = 0, t = setInterval(function () { if (weekView() || ++n > 60) clearInterval(t); }, 500); }
+
   /* ---------- Request info modal ---------- */
   var M, lastFocus;
   function openForm(e) {
@@ -322,6 +404,6 @@
     }).join("");
   }
 
-  function boot() { calFix(); setTimeout(calFix, 800); solidIcons(); setTimeout(solidIcons, 300); nav(); faqs(); nextUp(); dayPhotos(); lighten(); setTimeout(dayPhotos, 1200); }
+  function boot() { wvBoot(); calFix(); setTimeout(calFix, 800); solidIcons(); setTimeout(solidIcons, 300); nav(); faqs(); nextUp(); dayPhotos(); lighten(); setTimeout(dayPhotos, 1200); }
   if (document.readyState === "complete") boot(); else addEventListener("load", boot);
 })();
