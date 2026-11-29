@@ -231,8 +231,9 @@
         var d = new Date(s0); d.setDate(d.getDate() + i); var k = KK(d), its = raw.filter(function (r) { return r[0] == k && (f == "all" || r[3] == f); });
         var lines = [];
         if (inS(k) && (f == "all" || f == "pathway")) lines.push('<div class="it"><i style="--c:var(--pathway)"></i><span><b>Academy Pathway</b> · Mon–Fri training</span></div>');
-        its.slice(0, lines.length ? 1 : 2).forEach(function (r) { lines.push('<div class="it"><i style="--c:var(--' + r[3] + ',var(--ink))"></i><span><b>' + esc2(r[4]) + "</b> · " + t12(r[1]) + "</span></div>"); });
-        var shown = Math.min(its.length, lines.length > 1 ? 1 : 2) ; if (its.length > shown) lines.push('<div class="it"><span>+ ' + (its.length - shown) + " more"+'</span></div>');
+        var cap = lines.length ? 1 : 2;
+        its.slice(0, cap).forEach(function (r) { lines.push('<div class="it"><i style="--c:var(--' + r[3] + ',var(--ink))"></i><span><b>' + esc2(r[4]) + "</b> · " + t12(r[1]) + "</span></div>"); });
+        if (its.length > cap) lines.push('<div class="it"><span>+ ' + (its.length - cap) + " more</span></div>");
         h += '<button type="button" class="wd' + (lines.length ? " has" : "") + (k == selK ? " sel" : "") + '" data-k="' + k + '"><div class="dd"><b>' + d.toLocaleDateString("en-US", { weekday: "short" }) + "</b><span>" + fm(d) + "</span></div><div>" + (lines.join("") || '<div class="none">Nothing scheduled</div>') + '</div><div class="go">›</div></button>';
       }
       box.innerHTML = h;
