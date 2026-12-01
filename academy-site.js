@@ -2,7 +2,7 @@
    Loaded site-wide. Every part only acts when its elements exist on the page. */
 (function () {
   var EVENTS = "https://raw.githubusercontent.com/sboni16/npc-academy/main/events.json";
-  var FORM = "/academy-request-info";
+  var FORM = "https://www.usopnationalpickleballcenter.com/academy-request-info";
   var HOME = "/academy", CAL = document.getElementById("calendar") ? "#calendar" : HOME + "#calendar";
   var PATH = location.pathname, CAT = /junior/.test(PATH) ? "junior" : /adult/.test(PATH) ? "adult" : /camps/.test(PATH) ? "camp" : "home";
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
