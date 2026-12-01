@@ -128,6 +128,7 @@
     });
     return out.join("");
   }
+  function cleanT2(t) { return String(t).replace(/^The Academy:\s*/i, "").replace(/Week\s+\d+\s+/i, ""); }
   function D2(k) { return new Date(k + "T12:00:00"); }
   var wide = document.createElement("style");
   wide.textContent =
@@ -168,7 +169,7 @@
           evl.slice(0, 2).forEach(function (r) {
             var a2 = document.createElement("a"); a2.className = "c2"; a2.href = regUrl2(r[7]); a2.target = "_blank"; a2.rel = "noopener";
             a2.style.setProperty("--c", "var(--" + r[3] + ",var(--ink))"); a2.title = r[4] + " · sign up";
-            a2.innerHTML = "<em>" + t12(r[1]).replace(":00", "") + "</em> " + esc3(r[4]); wrap.appendChild(a2);
+            a2.innerHTML = "<em>" + t12(r[1]).replace(":00", "") + "</em> " + esc3(cleanT2(r[4])); wrap.appendChild(a2);
           });
           if (evl.length > 2) { var mo = document.createElement("span"); mo.className = "c2 mo"; mo.textContent = "+" + (evl.length - 2) + " more"; wrap.appendChild(mo); }
           if (wrap.children.length) d.appendChild(wrap);
@@ -269,6 +270,30 @@
     ".npcx a.btn:active{transform:scale(.97)}" +
     "@media(prefers-reduced-motion:reduce){.npcx a.btn:hover{transform:none!important}}";
   document.head.appendChild(ac);
+
+  var vc = document.createElement("style");
+  vc.textContent =
+    ".npcx .wkq{font:600 18px Inter,sans-serif;color:var(--ink);margin:4px 0 12px}" +
+    ".npcx .wtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}" +
+    ".npcx .dtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}" +
+    ".npcx .wt,.npcx .dt{display:flex;flex-direction:column;gap:3px;text-align:left;padding:16px;border-radius:18px;background:rgba(10,36,63,.05);border:2px solid transparent;color:var(--ink);transition:transform .2s,background .2s,border-color .2s,box-shadow .2s}" +
+    ".npcx .wt.has,.npcx .dt.has{background:#fff;border-color:rgba(10,36,63,.22)}" +
+    ".npcx .wt:hover,.npcx .dt:hover{transform:translateY(-3px);border-color:var(--ink);background:#fff;box-shadow:0 12px 24px -12px rgba(10,36,63,.45)}" +
+    ".npcx .wt b,.npcx .dt b{font:500 26px Oswald,sans-serif;line-height:1.1}.npcx .wt span,.npcx .dt span{font-size:16px;opacity:.85}" +
+    ".npcx .wt em,.npcx .dt em{font-style:normal;font-size:15px;font-weight:600;margin-top:4px}" +
+    ".npcx .wt.has em,.npcx .dt.has em{color:var(--gdk)}" +
+    ".npcx .crumbs{margin-bottom:10px}.npcx .crumbs button{font:600 16px Inter,sans-serif;padding:10px 16px;border-radius:999px;background:var(--soft2);color:var(--ink);margin-right:8px}" +
+    ".npcx .crumbs button:hover{background:var(--ink);color:#fff}" +
+    ".npcx .wkh2{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-bottom:14px}.npcx .wkh2.one{grid-template-columns:1fr}" +
+    ".npcx .wkh2 h3{font-size:32px;text-align:center}.npcx .wkh2 p{text-align:center;font-size:17px;color:var(--ink);opacity:.85}" +
+    ".npcx .wkh2 button{font:600 26px Inter,sans-serif;width:56px;height:56px;border-radius:16px;background:var(--ink);color:#fff;line-height:1}.npcx .wkh2 button:disabled{opacity:.25}" +
+    ".npcx .sg{margin-bottom:18px}.npcx .sg h4{display:flex;align-items:center;gap:10px;font:500 22px Oswald,sans-serif;margin-bottom:8px}.npcx .sg h4 i{width:14px;height:14px;border-radius:50%;background:var(--c)}" +
+    ".npcx .sr{display:grid;grid-template-columns:104px 1fr auto;gap:14px;align-items:center;padding:12px 16px;margin-bottom:8px;border-radius:16px;background:#fff;border:2px solid rgba(10,36,63,.16)}" +
+    ".npcx .sr .tm{font:500 20px Oswald,sans-serif}.npcx .sr b{font-weight:600;font-size:17px;line-height:1.3}" +
+    ".npcx .sr .btn.sm{font-size:16px;padding:12px 24px}" +
+    "@media(max-width:700px){.npcx .wtiles,.npcx .dtiles{grid-template-columns:1fr 1fr}.npcx .wt,.npcx .dt{padding:12px}.npcx .wt b,.npcx .dt b{font-size:22px}" +
+    ".npcx .sr{grid-template-columns:1fr;gap:6px}.npcx .sr .btn.sm{justify-self:start}.npcx .wkh2 h3{font-size:24px}}";
+  document.head.appendChild(vc);
   function weekView() {
     var grid = document.getElementById("grid"), raw = window.__raw;
     if (!grid || !raw || !grid.querySelector(".day") || grid.__wv) return false;
@@ -299,30 +324,51 @@
       if (window.innerWidth < 900) { var sd = document.querySelector(".npcx .side"); if (sd) sd.scrollIntoView({ behavior: "smooth", block: "start" }); }
     }
     function evsOn(k, f) { return raw.filter(function (r) { return r[0] == k && (f == "all" || r[3] == f); }); }
-    function dayRow(k, f, selK) {
-      var d = D(k), body = itemsHtml(k, f);
-      return '<div class="wd' + (body ? " has" : "") + '" data-k="' + k + '"><div class="dd"><b>' + d.toLocaleDateString("en-US", { weekday: "short" }) + "</b><span>" + fm(d) + "</span></div><div>" + (body || '<div class="none">Nothing scheduled</div>') + "</div></div>";
+    var view = "weeks", wi = 0, dk = "", GN = { camp: "Camps", clinic: "Clinics", pathway: "Programs", rr: "Round robins", junior: "Junior programs", event: "Leagues & events" };
+    var cleanT = function (t) { return String(t).replace(/^The Academy:\s*/i, "").replace(/Week\s+\d+\s+/i, ""); };
+    function weeksList(f) {
+      var out = [], pre = [];
+      raw.forEach(function (r) { if (r[0] < START && r[0] >= tk && (f == "all" || r[3] == f) && pre.indexOf(r[0]) < 0) pre.push(r[0]); });
+      if (pre.length) out.push({ t: "Before Week 1", d: pre.sort() });
+      for (var i = 0; i < total; i++) { var ds = []; for (var j = 0; j < 7; j++) { var d = new Date(S); d.setDate(d.getDate() + i * 7 + j); ds.push(KK(d)); } out.push({ t: "Week " + (i + 1), d: ds }); }
+      return out;
     }
-    function block(i, title, dates, f, selK) {
-      var cnt = 0, path = false; dates.forEach(function (k) { cnt += evsOn(k, f).length; if (inS(k)) path = true; });
-      var isO = open === i, sum = cnt ? cnt + (cnt == 1 ? " session" : " sessions") : (path && (f == "all" || f == "pathway") ? "Pathway training" : "Nothing scheduled");
-      var h = '<div class="wkw' + (isO ? " is-on" : "") + '"><button type="button" class="wkt" data-w="' + i + '" aria-expanded="' + isO + '"><span><b>' + title + "</b><small>" + fm(D(dates[0])) + " – " + fm(D(dates[dates.length - 1])) + '</small></span><em>' + sum + '</em><u>' + (isO ? "−" : "+") + "</u></button>";
-      if (isO) h += '<div class="wkd">' + dates.map(function (k) { return dayRow(k, f, selK); }).join("") + "</div>";
-      return h + "</div>";
-    }
+    function countW(w, f) { var n = 0; w.d.forEach(function (k) { n += evsOn(k, f).length; }); return n; }
+    function crumbs(parts) { return '<div class="crumbs">' + parts.map(function (p) { return p.go ? '<button type="button" data-go="' + p.go + '">‹ ' + p.t + "</button>" : "<span>" + p.t + "</span>"; }).join("") + "</div>"; }
     function draw() {
-      var f = flt(), cur = grid.querySelector(".day.sel"), selK = cur ? cur.dataset.k : "", h = "";
-      var pre = []; raw.forEach(function (r) { if (r[0] < START && r[0] >= tk && (f == "all" || r[3] == f) && pre.indexOf(r[0]) < 0) pre.push(r[0]); }); pre.sort();
-      if (pre.length) h += block(-1, "Before Week 1", pre, f, selK);
-      for (var i = 0; i < total; i++) {
-        var ds = []; for (var j = 0; j < 7; j++) { var d = new Date(S); d.setDate(d.getDate() + i * 7 + j); ds.push(KK(d)); }
-        h += block(i, "Week " + (i + 1), ds, f, selK);
+      var f = flt(), W = weeksList(f), h = "";
+      if (view == "weeks") {
+        h = '<p class="wkq">Choose a week</p><div class="wtiles">' + W.map(function (w, i) {
+          var c = countW(w, f), path = w.d.some(inS) && (f == "all" || f == "pathway");
+          return '<button type="button" class="wt' + (c ? " has" : "") + '" data-i="' + i + '"><b>' + w.t + "</b><span>" + fm(D(w.d[0])) + " – " + fm(D(w.d[w.d.length - 1])) + "</span><em>" + (c ? c + " sessions" : path ? "Pathway training" : "Nothing scheduled") + "</em></button>";
+        }).join("") + "</div>";
+      } else if (view == "week") {
+        var w = W[wi] || W[0];
+        h = crumbs([{ t: "All weeks", go: "weeks" }]) + '<div class="wkh2"><button type="button" data-step="-1"' + (wi ? "" : " disabled") + ' aria-label="Previous week">‹</button><div><h3>' + w.t + "</h3><p>" + fm(D(w.d[0])) + " – " + fm(D(w.d[w.d.length - 1])) + '</p></div><button type="button" data-step="1"' + (wi < W.length - 1 ? "" : " disabled") + ' aria-label="Next week">›</button></div><p class="wkq">Choose a day</p><div class="dtiles">' +
+          w.d.map(function (k) {
+            var c = evsOn(k, f).length, d = D(k), path = inS(k) && (f == "all" || f == "pathway");
+            return '<button type="button" class="dt' + (c ? " has" : "") + '" data-k="' + k + '"><b>' + d.toLocaleDateString("en-US", { weekday: "short" }) + "</b><span>" + fm(d) + "</span><em>" + (c ? c + " sessions" : path ? "Pathway only" : "Nothing scheduled") + "</em></button>";
+          }).join("") + "</div>";
+      } else {
+        var d = D(dk), its = evsOn(dk, f).sort(function (x, y) { return x[1] < y[1] ? -1 : 1; }), groups = {}, order = [];
+        its.forEach(function (r) { if (!groups[r[3]]) { groups[r[3]] = []; order.push(r[3]); } groups[r[3]].push(r); });
+        h = crumbs([{ t: "All weeks", go: "weeks" }, { t: (W[wi] || W[0]).t, go: "week" }]) + '<div class="wkh2 one"><div><h3>' + d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) + "</h3></div></div>";
+        if (inS(dk) && (f == "all" || f == "pathway")) h += '<div class="sg"><h4><i style="--c:var(--pathway)"></i>Academy Pathway</h4><div class="sr"><span class="tm">Mon–Fri</span><b>Training for all levels</b></div></div>';
+        order.forEach(function (t) {
+          h += '<div class="sg"><h4><i style="--c:var(--' + t + ',var(--ink))"></i>' + (GN[t] || "Sessions") + "</h4>" + groups[t].map(function (r) {
+            return '<div class="sr"><span class="tm">' + t12(r[1]) + '</span><b>' + esc2(cleanT(r[4])) + '</b><a class="btn sm" target="_blank" rel="noopener" href="' + regUrl2(r[7]) + '">Sign up</a></div>';
+          }).join("") + "</div>";
+        });
+        if (!order.length && !(inS(dk) && (f == "all" || f == "pathway"))) h += '<p class="wkq">Nothing scheduled this day.</p>';
       }
       box.innerHTML = h;
     }
     box.addEventListener("click", function (e) {
-      var n = e.target.closest(".wkt"); if (n) { var i = +n.dataset.w; open = open === i ? -9 : i; draw(); if (open === i) n.scrollIntoView({ block: "nearest" }); return; }
-      /* day rows hold their own sign-up links */
+      var t;
+      if ((t = e.target.closest("[data-go]"))) { view = t.dataset.go; draw(); return; }
+      if ((t = e.target.closest(".wt"))) { wi = +t.dataset.i; view = "week"; draw(); return; }
+      if ((t = e.target.closest("[data-step]"))) { wi = Math.max(0, Math.min(weeksList(flt()).length - 1, wi + (+t.dataset.step))); draw(); return; }
+      if ((t = e.target.closest(".dt"))) { dk = t.dataset.k; view = "day"; draw(); }
     });
     var ch = document.getElementById("chips"); if (ch) ch.addEventListener("click", function () { setTimeout(function () { if (on) draw(); }, 60); });
     mode(); draw();
