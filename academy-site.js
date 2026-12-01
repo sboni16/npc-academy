@@ -579,6 +579,9 @@
     }).join("");
   }
 
-  function boot() { wvBoot(); calFix(); setTimeout(calFix, 800); solidIcons(); setTimeout(solidIcons, 300); nav(); faqs(); nextUp(); dayPhotos(); lighten(); setTimeout(dayPhotos, 1200); }
+  function boot() {
+    var ph = { phone: "(555) 555-5555", level: "For example: age 10, or 3.5 level", message: "How can we help?", name: "", email: "" };
+    Object.keys(ph).forEach(function (k) { var el = document.getElementById(k); if (el && el.closest && el.closest("form") && /request/i.test(el.closest("form").getAttribute("data-name") || el.closest("form").name || "")) el.setAttribute("placeholder", ph[k]); });
+    wvBoot(); calFix(); setTimeout(calFix, 800); solidIcons(); setTimeout(solidIcons, 300); nav(); faqs(); nextUp(); dayPhotos(); lighten(); setTimeout(dayPhotos, 1200); }
   if (document.readyState === "complete") boot(); else addEventListener("load", boot);
 })();
