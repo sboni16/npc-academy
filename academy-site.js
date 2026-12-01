@@ -116,6 +116,37 @@
     "@media(max-width:700px){.npcx .day{min-height:58px;gap:3px;padding:4px 2px}.npcx .day .lbl{padding:0;border-left:0;border-radius:6px;width:80%;height:8px;background:var(--c);justify-content:center}" +
     ".npcx .day .lbl em{display:none}.npcx .day .lbl u{display:none}}";
   document.head.appendChild(lc);
+
+  /* ---------- shared: direct sign-up links ---------- */
+  var esc3 = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var regUrl2 = function (id) { var o = (window.NPC_CONFIG || {}).orgId || 15895; return id ? "https://app.courtreserve.com/Online/Events/Details/" + o + "/" + id + "?resId=" + id : "https://app.courtreserve.com/online/publicbookings/" + o + "?tab=explore"; };
+  function itemsHtml(k, f) {
+    var w = D2(k).getDay(), out = [];
+    if (k >= "2027-01-04" && k <= "2027-04-16" && w > 0 && w < 6 && (f == "all" || f == "pathway")) out.push('<div class="it"><i style="--c:var(--pathway)"></i><span><b>Academy Pathway</b> · Mon–Fri training, all levels</span></div>');
+    (window.__raw || []).filter(function (r) { return r[0] == k && (f == "all" || r[3] == f); }).forEach(function (r) {
+      out.push('<div class="it"><i style="--c:var(--' + r[3] + ',var(--ink))"></i><span><b>' + esc3(r[4]) + "</b> · " + t12(r[1]) + " – " + t12(r[2]) + '</span><a class="btn sm" target="_blank" rel="noopener" href="' + regUrl2(r[7]) + '">Sign up</a></div>');
+    });
+    return out.join("");
+  }
+  function D2(k) { return new Date(k + "T12:00:00"); }
+  var wide = document.createElement("style");
+  wide.textContent =
+    ".npcx .board{grid-template-columns:1fr!important}.npcx .side{display:none!important}" +
+    ".npcx .day .pp{display:none!important}.npcx .day .lbl{display:none!important}" +
+    ".npcx .day{aspect-ratio:auto;min-height:118px;justify-content:flex-start;gap:6px;overflow:visible}" +
+    ".npcx .day .cs{display:flex;flex-direction:column;gap:4px;width:100%;min-width:0}" +
+    ".npcx .c2{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 7px;border-radius:8px;border-left:5px solid var(--c);background:color-mix(in srgb,var(--c) 16%,#fff);color:#0a243f;font:600 13px/1.25 Inter,sans-serif;transition:background .2s,transform .2s,box-shadow .2s}" +
+    ".npcx .c2 em{font-style:normal;font-weight:700}" +
+    ".npcx a.c2:hover,.npcx a.c2:focus-visible{background:#0bd52b;color:#0a243f;transform:scale(1.04);box-shadow:0 6px 14px -6px rgba(10,36,63,.6)}" +
+    ".npcx .c2.mo,.npcx .c2.np{background:rgba(10,36,63,.06)}.npcx .c2.mo{border-left-color:var(--ink)}" +
+    ".npcx .day.sel .c2{background:#fff}" +
+    ".npcx #dayp{margin-top:16px;padding:16px;border-radius:18px;background:#fff;border:2px solid var(--ink)}" +
+    ".npcx #dayp h4{font:500 24px Oswald,sans-serif;margin-bottom:8px}" +
+    ".npcx .it{display:flex;align-items:center;gap:10px;font-size:16px;line-height:1.3;padding:5px 0}.npcx .it>span{flex:1;min-width:0}" +
+    ".npcx .it .btn.sm{flex:none;font-size:15px;padding:10px 18px}" +
+    "@media(max-width:700px){.npcx .day{min-height:56px}.npcx .day .cs{display:none}.npcx .day.has::after,.npcx .day.sn::after{display:block}" +
+    ".npcx .it{flex-wrap:wrap}.npcx .it .btn.sm{margin-left:22px}}";
+  document.head.appendChild(wide);
   function calFix() {
     var g = document.getElementById("grid");
     if (g && !g.__cf) {
@@ -129,17 +160,30 @@
             var i = document.createElement("i"); i.style.setProperty("--c", "var(--pathway)"); i.title = "Academy Pathway";
             pp.appendChild(i); d.classList.add("has");
           }
-          var kinds = [].map.call(pp.querySelectorAll("i"), function (i) { return (i.style.getPropertyValue("--c").match(/--(\w+)/) || [])[1]; }).filter(Boolean);
-          if (kinds.length) {
-            var NM = { camp: "Camp", clinic: "Clinic", pathway: "Pathway", rr: "Round robin", junior: "Juniors", event: "Event" };
-            var main = kinds.filter(function (x) { return x != "pathway"; })[0] || kinds[0];
-            var l = document.createElement("span"); l.className = "lbl"; l.style.setProperty("--c", "var(--" + main + ")");
-            l.innerHTML = "<em>" + NM[main] + "</em>" + (kinds.length > 1 ? "<u>+" + (kinds.length - 1) + "</u>" : "");
-            d.appendChild(l);
-          }
+          var k0 = d.dataset.k, f0 = (document.querySelector("#chips .chip.is-on") || {}).dataset;
+          f0 = f0 ? f0.f : "all";
+          var evl = (window.__raw || []).filter(function (r) { return r[0] == k0 && (f0 == "all" || r[3] == f0); });
+          var wrap = document.createElement("div"); wrap.className = "cs";
+          if (d.classList.contains("sn") && (f0 == "all" || f0 == "pathway")) { var pc = document.createElement("span"); pc.className = "c2 np"; pc.style.setProperty("--c", "var(--pathway)"); pc.textContent = "Pathway"; wrap.appendChild(pc); }
+          evl.slice(0, 2).forEach(function (r) {
+            var a2 = document.createElement("a"); a2.className = "c2"; a2.href = regUrl2(r[7]); a2.target = "_blank"; a2.rel = "noopener";
+            a2.style.setProperty("--c", "var(--" + r[3] + ",var(--ink))"); a2.title = r[4] + " · sign up";
+            a2.innerHTML = "<em>" + t12(r[1]).replace(":00", "") + "</em> " + esc3(r[4]); wrap.appendChild(a2);
+          });
+          if (evl.length > 2) { var mo = document.createElement("span"); mo.className = "c2 mo"; mo.textContent = "+" + (evl.length - 2) + " more"; wrap.appendChild(mo); }
+          if (wrap.children.length) d.appendChild(wrap);
         });
       };
       new MutationObserver(fixDays).observe(g, { childList: true });
+      g.addEventListener("click", function (e) {
+        if (e.target.closest("a.c2")) return;
+        var c = e.target.closest(".day"); if (!c || !c.dataset.k) return;
+        var f = (document.querySelector("#chips .chip.is-on") || {}).dataset; f = f ? f.f : "all";
+        var p = document.getElementById("dayp");
+        if (!p) { p = document.createElement("div"); p.id = "dayp"; g.parentNode.insertBefore(p, g.nextSibling); }
+        var d = D2(c.dataset.k);
+        p.innerHTML = "<h4>" + d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) + "</h4>" + (itemsHtml(c.dataset.k, f) || "Nothing scheduled this day.");
+      });
       fixDays();
       if (!document.getElementById("calkey")) {
         var k = document.createElement("div"); k.id = "calkey"; k.className = "calkey";
@@ -193,7 +237,7 @@
     ".npcx .wkh h3{font-size:26px;text-align:center}.npcx .wkh p{font-size:15px;color:var(--ink);opacity:.85;margin-top:0;text-align:center}" +
     ".npcx .wkh button{font:600 22px Inter,sans-serif;width:52px;height:52px;border-radius:14px;background:var(--ink);color:#fff;line-height:1}" +
     ".npcx .wkh button:disabled{opacity:.25;cursor:default}" +
-    ".npcx .wd{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;padding:8px 12px;margin-bottom:6px;border-radius:14px;background:rgba(10,36,63,.05);border:2px solid transparent;color:var(--ink)}" +
+    ".npcx .wd{display:grid;grid-template-columns:70px 1fr;gap:10px;align-items:center;width:100%;text-align:left;padding:8px 12px;margin-bottom:6px;border-radius:14px;background:rgba(10,36,63,.05);border:2px solid transparent;color:var(--ink)}" +
     ".npcx .wd.has{background:#fff;border-color:rgba(10,36,63,.22)}" +
     ".npcx .wd.sel{border-color:var(--ink);box-shadow:0 0 0 3px var(--green)}" +
     ".npcx .wd .dd b{display:block;font:500 20px Oswald,sans-serif;line-height:1.1}.npcx .wd .dd span{font-size:14px;opacity:.85}" +
@@ -256,10 +300,8 @@
     }
     function evsOn(k, f) { return raw.filter(function (r) { return r[0] == k && (f == "all" || r[3] == f); }); }
     function dayRow(k, f, selK) {
-      var d = D(k), its = evsOn(k, f), lines = [];
-      if (inS(k) && (f == "all" || f == "pathway")) lines.push('<div class="it"><i style="--c:var(--pathway)"></i><span><b>Academy Pathway</b> · Mon–Fri training</span></div>');
-      its.forEach(function (r) { lines.push('<div class="it"><i style="--c:var(--' + r[3] + ',var(--ink))"></i><span><b>' + esc2(r[4]) + "</b> · " + t12(r[1]) + "</span></div>"); });
-      return '<button type="button" class="wd' + (lines.length ? " has" : "") + (k == selK ? " sel" : "") + '" data-k="' + k + '"><div class="dd"><b>' + d.toLocaleDateString("en-US", { weekday: "short" }) + "</b><span>" + fm(d) + "</span></div><div>" + (lines.join("") || '<div class="none">Nothing scheduled</div>') + '</div><div class="go">›</div></button>';
+      var d = D(k), body = itemsHtml(k, f);
+      return '<div class="wd' + (body ? " has" : "") + '" data-k="' + k + '"><div class="dd"><b>' + d.toLocaleDateString("en-US", { weekday: "short" }) + "</b><span>" + fm(d) + "</span></div><div>" + (body || '<div class="none">Nothing scheduled</div>') + "</div></div>";
     }
     function block(i, title, dates, f, selK) {
       var cnt = 0, path = false; dates.forEach(function (k) { cnt += evsOn(k, f).length; if (inS(k)) path = true; });
@@ -280,7 +322,7 @@
     }
     box.addEventListener("click", function (e) {
       var n = e.target.closest(".wkt"); if (n) { var i = +n.dataset.w; open = open === i ? -9 : i; draw(); if (open === i) n.scrollIntoView({ block: "nearest" }); return; }
-      var r = e.target.closest(".wd"); if (r) pick(r.dataset.k);
+      /* day rows hold their own sign-up links */
     });
     var ch = document.getElementById("chips"); if (ch) ch.addEventListener("click", function () { setTimeout(function () { if (on) draw(); }, 60); });
     mode(); draw();
