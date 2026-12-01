@@ -148,6 +148,18 @@
     "@media(max-width:700px){.npcx .day{min-height:56px}.npcx .day .cs{display:none}.npcx .day.has::after,.npcx .day.sn::after{display:block}" +
     ".npcx .it{flex-wrap:wrap}.npcx .it .btn.sm{margin-left:22px}}";
   document.head.appendChild(wide);
+
+  var pc = document.createElement("style");
+  pc.textContent =
+    ".npcx .day .cs,.npcx .day .c2{display:none!important}" +
+    ".npcx .day{min-height:96px;justify-content:space-between;cursor:pointer}" +
+    ".npcx .day .cp{display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 8px;border-radius:10px;background:var(--ink);color:#fff;font:600 14px Inter,sans-serif;white-space:nowrap}" +
+    ".npcx .day .cp b{font:500 18px Oswald,sans-serif}.npcx .day .cp i{font-style:normal}" +
+    ".npcx .day .cp.np{background:color-mix(in srgb,var(--pathway) 22%,#fff);color:var(--ink);border:1px solid var(--pathway)}" +
+    ".npcx .day:hover .cp{background:#0bd52b;color:#0a243f}" +
+    ".npcx .day.sel{transform:none;background:#fff;color:var(--ink);box-shadow:none;border-color:var(--ink)}" +
+    "@media(max-width:700px){.npcx .day{min-height:54px;padding:4px 2px;align-items:center}.npcx .day .cp i{display:none}.npcx .day .cp{padding:2px 8px;border-radius:999px}.npcx .day .cp.np{display:none}}";
+  document.head.appendChild(pc);
   function calFix() {
     var g = document.getElementById("grid");
     if (g && !g.__cf) {
@@ -164,26 +176,15 @@
           var k0 = d.dataset.k, f0 = (document.querySelector("#chips .chip.is-on") || {}).dataset;
           f0 = f0 ? f0.f : "all";
           var evl = (window.__raw || []).filter(function (r) { return r[0] == k0 && (f0 == "all" || r[3] == f0); });
-          var wrap = document.createElement("div"); wrap.className = "cs";
-          if (d.classList.contains("sn") && (f0 == "all" || f0 == "pathway")) { var pc = document.createElement("span"); pc.className = "c2 np"; pc.style.setProperty("--c", "var(--pathway)"); pc.textContent = "Pathway"; wrap.appendChild(pc); }
-          evl.slice(0, 2).forEach(function (r) {
-            var a2 = document.createElement("a"); a2.className = "c2"; a2.href = regUrl2(r[7]); a2.target = "_blank"; a2.rel = "noopener";
-            a2.style.setProperty("--c", "var(--" + r[3] + ",var(--ink))"); a2.title = r[4] + " · sign up";
-            a2.innerHTML = "<em>" + t12(r[1]).replace(":00", "") + "</em> " + esc3(cleanT2(r[4])); wrap.appendChild(a2);
-          });
-          if (evl.length > 2) { var mo = document.createElement("span"); mo.className = "c2 mo"; mo.textContent = "+" + (evl.length - 2) + " more"; wrap.appendChild(mo); }
-          if (wrap.children.length) d.appendChild(wrap);
+          var pill = document.createElement("span");
+          if (evl.length) { pill.className = "cp"; pill.innerHTML = "<b>" + evl.length + "</b><i> session" + (evl.length > 1 ? "s" : "") + "</i>"; }
+          else if (d.classList.contains("sn") && (f0 == "all" || f0 == "pathway")) { pill.className = "cp np"; pill.innerHTML = "<i>Pathway</i>"; }
+          if (pill.className) d.appendChild(pill);
         });
       };
       new MutationObserver(fixDays).observe(g, { childList: true });
       g.addEventListener("click", function (e) {
-        if (e.target.closest("a.c2")) return;
-        var c = e.target.closest(".day"); if (!c || !c.dataset.k) return;
-        var f = (document.querySelector("#chips .chip.is-on") || {}).dataset; f = f ? f.f : "all";
-        var p = document.getElementById("dayp");
-        if (!p) { p = document.createElement("div"); p.id = "dayp"; g.parentNode.insertBefore(p, g.nextSibling); }
-        var d = D2(c.dataset.k);
-        p.innerHTML = "<h4>" + d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) + "</h4>" + (itemsHtml(c.dataset.k, f) || "Nothing scheduled this day.");
+        var c = e.target.closest(".day"); if (c && c.dataset.k && window.__npcDay) window.__npcDay(c.dataset.k);
       });
       fixDays();
       if (!document.getElementById("calkey")) {
@@ -370,6 +371,12 @@
       if ((t = e.target.closest("[data-step]"))) { wi = Math.max(0, Math.min(weeksList(flt()).length - 1, wi + (+t.dataset.step))); draw(); return; }
       if ((t = e.target.closest(".dt"))) { dk = t.dataset.k; view = "day"; draw(); }
     });
+    window.__npcDay = function (k) {
+      var f = flt(), W = weeksList(f), idx = -1;
+      W.forEach(function (w, i) { if (w.d.indexOf(k) > -1) idx = i; });
+      if (idx < 0) idx = 0;
+      wi = idx; dk = k; view = "day"; on = true; mode(); draw(); box.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
     var ch = document.getElementById("chips"); if (ch) ch.addEventListener("click", function () { setTimeout(function () { if (on) draw(); }, 60); });
     mode(); draw();
     return true;
