@@ -206,6 +206,25 @@
     mobileCss;
   document.head.appendChild(wcss);
   var TN = { camp: "Camp", clinic: "Clinic", pathway: "Program", rr: "Round robin", junior: "Juniors", event: "Event" };
+
+  var ac = document.createElement("style");
+  ac.textContent =
+    ".npcx .wkw{margin-bottom:8px}" +
+    ".npcx .wkt{display:grid;grid-template-columns:1fr auto 34px;gap:10px;align-items:center;width:100%;text-align:left;padding:14px 16px;border-radius:16px;background:#fff;border:2px solid rgba(10,36,63,.22);color:var(--ink);transition:background .2s,border-color .2s}" +
+    ".npcx .wkt:hover{border-color:var(--ink);background:#f2f6fa}" +
+    ".npcx .wkw.is-on .wkt{background:var(--ink);color:#fff;border-color:var(--ink)}" +
+    ".npcx .wkt b{display:block;font:500 24px Oswald,sans-serif;line-height:1.1}.npcx .wkt small{font-size:15px;opacity:.85}" +
+    ".npcx .wkt em{font-style:normal;font-size:15px;font-weight:600}" +
+    ".npcx .wkt u{text-decoration:none;font:600 26px Inter,sans-serif;text-align:center}" +
+    ".npcx .wkd{padding:8px 0 4px}" +
+    "@media(max-width:700px){.npcx .wkt{grid-template-columns:1fr 30px;padding:12px}.npcx .wkt em{grid-column:1;grid-row:2;font-size:14px}.npcx .wkt u{grid-row:1/3;grid-column:2}}" +
+    /* sign-up buttons: clear, obvious hover */
+    ".npcx a.btn[href*='courtreserve'],.npcx .ev .btn,.npcx .nu .btn,.npcx a.btn[href^='mailto'],.npcx a.btn[href*='academy-request-info'],.npcx a.btn[href='#request']{transition:transform .2s,background .2s,color .2s,box-shadow .2s,border-color .2s}" +
+    ".npcx a.btn[href*='courtreserve']:hover,.npcx a.btn[href*='courtreserve']:focus-visible,.npcx .ev .btn:hover,.npcx .ev .btn:focus-visible,.npcx .nu .btn:hover,.npcx .nu .btn:focus-visible,.npcx a.btn[href^='mailto']:hover,.npcx a.btn[href^='mailto']:focus-visible,.npcx a.btn[href*='academy-request-info']:hover,.npcx a.btn[href='#request']:hover{background:#0bd52b;color:#0a243f;border-color:#fff;transform:translateY(-3px) scale(1.08);box-shadow:0 0 0 4px rgba(11,213,43,.35),0 16px 30px -10px rgba(10,36,63,.6);font-weight:700}" +
+    ".npcx .ev:hover{background:#fff;box-shadow:0 0 0 2px var(--c)}" +
+    ".npcx a.btn:active{transform:scale(.97)}" +
+    "@media(prefers-reduced-motion:reduce){.npcx a.btn:hover{transform:none!important}}";
+  document.head.appendChild(ac);
   function weekView() {
     var grid = document.getElementById("grid"), raw = window.__raw;
     if (!grid || !raw || !grid.querySelector(".day") || grid.__wv) return false;
@@ -213,14 +232,12 @@
     var month = grid.parentNode, esc2 = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
     var KK = function (d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
     var D = function (k) { return new Date(k + "T12:00:00"); };
-    var now = new Date(), tk = KK(now);
-    var dates = raw.map(function (r) { return r[0]; }).sort();
-    var up = dates.filter(function (k) { return k >= tk; })[0] || tk;
-    var first = D(up); first.setDate(first.getDate() - first.getDay());
-    var lastK = dates[dates.length - 1] || up, last = D(lastK > "2027-04-16" ? lastK : "2027-04-16");
-    var total = Math.min(40, Math.max(1, Math.ceil((last - first) / 6048e5) + 1)), wk = 0;
+    var START = "2027-01-04", END = "2027-04-16", total = 15;
+    var now = new Date(), tk = KK(now), S = D(START);
     var flt = function () { var c = document.querySelector("#chips .chip.is-on"); return c ? c.dataset.f : "all"; };
-    var inS = function (k) { var d = D(k), w = d.getDay(); return k >= "2027-01-04" && k <= "2027-04-16" && w > 0 && w < 6; };
+    var inS = function (k) { var w = D(k).getDay(); return k >= START && k <= END && w > 0 && w < 6; };
+    var fm = function (d) { return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
+    var open = Math.max(0, Math.min(total - 1, Math.floor((now - S) / 6048e5)));
     var bar = document.createElement("div"); bar.className = "wkbar"; bar.innerHTML = '<button type="button"></button>';
     var box = document.createElement("div"); box.id = "wk";
     month.insertBefore(box, month.firstChild); month.insertBefore(bar, box);
@@ -231,32 +248,38 @@
       var sp = document.getElementById("pv"), sn = document.getElementById("nx"), n = 0;
       while (!grid.querySelector('[data-k="' + k + '"]') && n++ < 30) {
         var cm = document.getElementById("mt").textContent, tgt = D(k).toLocaleDateString("en-US", { month: "long", year: "numeric" });
-        var a = new Date(cm + " 1"), b = new Date(tgt + " 1");
-        (b < a ? sp : sn).click();
+        (new Date(tgt + " 1") < new Date(cm + " 1") ? sp : sn).click();
       }
       var c = grid.querySelector('[data-k="' + k + '"]'); if (c) c.click();
       draw();
       if (window.innerWidth < 900) { var sd = document.querySelector(".npcx .side"); if (sd) sd.scrollIntoView({ behavior: "smooth", block: "start" }); }
     }
+    function evsOn(k, f) { return raw.filter(function (r) { return r[0] == k && (f == "all" || r[3] == f); }); }
+    function dayRow(k, f, selK) {
+      var d = D(k), its = evsOn(k, f), lines = [];
+      if (inS(k) && (f == "all" || f == "pathway")) lines.push('<div class="it"><i style="--c:var(--pathway)"></i><span><b>Academy Pathway</b> · Mon–Fri training</span></div>');
+      its.forEach(function (r) { lines.push('<div class="it"><i style="--c:var(--' + r[3] + ',var(--ink))"></i><span><b>' + esc2(r[4]) + "</b> · " + t12(r[1]) + "</span></div>"); });
+      return '<button type="button" class="wd' + (lines.length ? " has" : "") + (k == selK ? " sel" : "") + '" data-k="' + k + '"><div class="dd"><b>' + d.toLocaleDateString("en-US", { weekday: "short" }) + "</b><span>" + fm(d) + "</span></div><div>" + (lines.join("") || '<div class="none">Nothing scheduled</div>') + '</div><div class="go">›</div></button>';
+    }
+    function block(i, title, dates, f, selK) {
+      var cnt = 0, path = false; dates.forEach(function (k) { cnt += evsOn(k, f).length; if (inS(k)) path = true; });
+      var isO = open === i, sum = cnt ? cnt + (cnt == 1 ? " session" : " sessions") : (path && (f == "all" || f == "pathway") ? "Pathway training" : "Nothing scheduled");
+      var h = '<div class="wkw' + (isO ? " is-on" : "") + '"><button type="button" class="wkt" data-w="' + i + '" aria-expanded="' + isO + '"><span><b>' + title + "</b><small>" + fm(D(dates[0])) + " – " + fm(D(dates[dates.length - 1])) + '</small></span><em>' + sum + '</em><u>' + (isO ? "−" : "+") + "</u></button>";
+      if (isO) h += '<div class="wkd">' + dates.map(function (k) { return dayRow(k, f, selK); }).join("") + "</div>";
+      return h + "</div>";
+    }
     function draw() {
-      var f = flt(), s0 = new Date(first); s0.setDate(s0.getDate() + wk * 7);
-      var s6 = new Date(s0); s6.setDate(s6.getDate() + 6);
-      var cur = grid.querySelector(".day.sel"), selK = cur ? cur.dataset.k : "";
-      var fm = function (d) { return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
-      var h = '<div class="wkh"><button type="button" data-w="-1" aria-label="Previous week"' + (wk ? "" : " disabled") + '>‹</button><div><h3>Week ' + (wk + 1) + ' of ' + total + '</h3><p>' + fm(s0) + " – " + fm(s6) + '</p></div><button type="button" data-w="1" aria-label="Next week"' + (wk < total - 1 ? "" : " disabled") + ">›</button></div>";
-      for (var i = 0; i < 7; i++) {
-        var d = new Date(s0); d.setDate(d.getDate() + i); var k = KK(d), its = raw.filter(function (r) { return r[0] == k && (f == "all" || r[3] == f); });
-        var lines = [];
-        if (inS(k) && (f == "all" || f == "pathway")) lines.push('<div class="it"><i style="--c:var(--pathway)"></i><span><b>Academy Pathway</b> · Mon–Fri training</span></div>');
-        var cap = lines.length ? 1 : 2;
-        its.slice(0, cap).forEach(function (r) { lines.push('<div class="it"><i style="--c:var(--' + r[3] + ',var(--ink))"></i><span><b>' + esc2(r[4]) + "</b> · " + t12(r[1]) + "</span></div>"); });
-        if (its.length > cap) lines.push('<div class="it"><span>+ ' + (its.length - cap) + " more</span></div>");
-        h += '<button type="button" class="wd' + (lines.length ? " has" : "") + (k == selK ? " sel" : "") + '" data-k="' + k + '"><div class="dd"><b>' + d.toLocaleDateString("en-US", { weekday: "short" }) + "</b><span>" + fm(d) + "</span></div><div>" + (lines.join("") || '<div class="none">Nothing scheduled</div>') + '</div><div class="go">›</div></button>';
+      var f = flt(), cur = grid.querySelector(".day.sel"), selK = cur ? cur.dataset.k : "", h = "";
+      var pre = []; raw.forEach(function (r) { if (r[0] < START && r[0] >= tk && (f == "all" || r[3] == f) && pre.indexOf(r[0]) < 0) pre.push(r[0]); }); pre.sort();
+      if (pre.length) h += block(-1, "Before Week 1", pre, f, selK);
+      for (var i = 0; i < total; i++) {
+        var ds = []; for (var j = 0; j < 7; j++) { var d = new Date(S); d.setDate(d.getDate() + i * 7 + j); ds.push(KK(d)); }
+        h += block(i, "Week " + (i + 1), ds, f, selK);
       }
       box.innerHTML = h;
     }
     box.addEventListener("click", function (e) {
-      var n = e.target.closest("[data-w]"); if (n) { wk = Math.max(0, Math.min(total - 1, wk + (+n.dataset.w))); draw(); return; }
+      var n = e.target.closest(".wkt"); if (n) { var i = +n.dataset.w; open = open === i ? -9 : i; draw(); if (open === i) n.scrollIntoView({ block: "nearest" }); return; }
       var r = e.target.closest(".wd"); if (r) pick(r.dataset.k);
     });
     var ch = document.getElementById("chips"); if (ch) ch.addEventListener("click", function () { setTimeout(function () { if (on) draw(); }, 60); });
