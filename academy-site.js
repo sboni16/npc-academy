@@ -401,6 +401,16 @@
       document.body.appendChild(M);
       M.querySelector(".npcm-b").onclick = closeForm;
       M.querySelector(".npcm-x").onclick = closeForm;
+      var fr = M.querySelector("iframe");
+      fr.addEventListener("load", function () {
+        try {
+          var t = (fr.contentDocument.title + " " + (fr.contentDocument.body ? fr.contentDocument.body.innerText.slice(0, 300) : "")).toLowerCase();
+          if (/page not found|404/.test(t) || !fr.contentDocument.querySelector("form")) {
+            closeForm();
+            location.href = "mailto:academy@usopnpc.com?subject=Academy%20info%20request";
+          }
+        } catch (x) {}
+      });
     }
     lastFocus = document.activeElement;
     M.classList.add("on");
