@@ -11,10 +11,11 @@
   /* ---------- styles ---------- */
   var css = document.createElement("style");
   css.textContent =
-    ".npcx .nxw{overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(transparent 0,#000 7%,#000 93%,transparent 100%)}" +
-    ".npcx .nxl{will-change:transform}" +
+    ".npcx .nxw{overflow-y:auto;overflow-x:hidden;position:relative;padding-right:8px;scrollbar-width:auto;scrollbar-color:rgba(255,255,255,.85) rgba(255,255,255,.22)}" +
+    ".npcx .nxw::-webkit-scrollbar{width:12px}.npcx .nxw::-webkit-scrollbar-track{background:rgba(255,255,255,.22);border-radius:8px}.npcx .nxw::-webkit-scrollbar-thumb{background:rgba(255,255,255,.85);border-radius:8px;border:2px solid rgba(10,36,63,.25)}" +
+    "@media(min-width:1400px){.npcx .nextup{max-width:520px;padding:30px}.npcx .nextup small{font-size:14px}.npcx .nu{gap:16px;padding:16px 0}.npcx .nu .d{font-size:28px;min-width:56px}.npcx .nu .d span{font-size:12px}.npcx .nu b{font-size:19px}.npcx .nu em{font-size:16px}.npcx .nu .btn.sm{font-size:16px;padding:11px 22px}}" +
+    "@media(min-width:1900px){.npcx .nextup{max-width:620px}.npcx .nu b{font-size:22px}.npcx .nu em{font-size:18px}.npcx .nu .d{font-size:32px}}" +
     ".npcx #tabs.hx{display:none}" +
-    ".npcx .nxw.rm{overflow-y:auto}" +
     ".npcm{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px}" +
     ".npcm.on{display:flex}" +
     ".npcm-b{position:absolute;inset:0;background:rgba(10,36,63,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}" +
@@ -503,36 +504,38 @@
     if (obs) obs.disconnect();
     cancelAnimationFrame(raf);
     if (onResize) window.removeEventListener("resize", onResize);
-    var rows = list.map(row), n = list.length, scroll = !reduce && n > 3;
-    nx.innerHTML = '<small>Next on court</small><div class="nxw"><div class="nxl">' + rows.join("") + (scroll ? rows.join("") : "") + "</div></div>";
-    var w = nx.querySelector(".nxw"), l = nx.querySelector(".nxl"), items = [].slice.call(l.children), set = 0;
+    var rows = list.map(row), n = list.length;
+    nx.innerHTML = '<small>Next on court</small><div class="nxw" tabindex="0" aria-label="Upcoming sessions, scrollable">' + rows.join("") + "</div>";
+    var w = nx.querySelector(".nxw"), items = [].slice.call(w.children), vis = 3;
     function size() {
+      vis = window.innerWidth >= 1400 ? 4 : 3;
       var best = 0;
       for (var s = 0; s < n; s++) {
-        var a = items[s], b = items[Math.min(s + 2, n - 1)];
+        var a = items[s], b = items[Math.min(s + vis - 1, n - 1)];
         best = Math.max(best, b.offsetTop + b.offsetHeight - a.offsetTop);
       }
       w.style.height = best + "px";
-      if (scroll) set = items[n].offsetTop - items[0].offsetTop;
     }
     size();
     setTimeout(size, 500);
     onResize = size;
     window.addEventListener("resize", onResize);
-    if (!scroll) { if (n > 3) w.classList.add("rm"); return watch(nx, list); }
-    var pos = 0, last = 0, paused = false;
+    if (reduce || n <= 3) return watch(nx, list);
+    var pos = 0, last = 0, hover = false, holdUntil = 0, endAt = 0;
+    var touch = function () { holdUntil = performance.now() + 5000; pos = w.scrollTop; };
     function frame(t) {
-      if (last && !paused && !document.hidden && set) {
-        pos += SPEED * Math.min(t - last, 80) / 1000;
-        if (pos >= set) pos -= set;
-        l.style.transform = "translate3d(0," + (-pos).toFixed(2) + "px,0)";
+      var max = w.scrollHeight - w.clientHeight;
+      if (last && !hover && !document.hidden && t > holdUntil && max > 0) {
+        if (pos >= max - 1) { endAt = endAt || t; if (t - endAt > 2500) { pos = 0; endAt = 0; w.scrollTop = 0; } }
+        else { pos += SPEED * Math.min(t - last, 80) / 1000; w.scrollTop = pos; }
       }
       last = t;
       raf = requestAnimationFrame(frame);
     }
     raf = requestAnimationFrame(frame);
-    ["mouseenter", "focusin", "touchstart"].forEach(function (ev) { nx.addEventListener(ev, function () { paused = true; }, { passive: true }); });
-    ["mouseleave", "focusout", "touchend"].forEach(function (ev) { nx.addEventListener(ev, function () { paused = false; }, { passive: true }); });
+    w.addEventListener("mouseenter", function () { hover = true; });
+    w.addEventListener("mouseleave", function () { hover = false; pos = w.scrollTop; });
+    ["wheel", "touchstart", "touchmove", "pointerdown", "keydown"].forEach(function (ev) { w.addEventListener(ev, touch, { passive: true }); });
     watch(nx, list);
   }
   /* the page's own script may redraw this box after we do; draw ours again if so */
