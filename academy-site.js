@@ -397,7 +397,7 @@
     if (!M) {
       M = document.createElement("div");
       M.className = "npcm";
-      M.innerHTML = '<div class="npcm-b"></div><div class="npcm-p" role="dialog" aria-modal="true" aria-label="Request info"><button class="npcm-x" aria-label="Close">&times;</button><iframe title="Request info form" src="' + FORM + '"></iframe></div>';
+      M.innerHTML = '<div class="npcm-b"></div><div class="npcm-p" role="dialog" aria-modal="true" aria-label="Request info"><button class="npcm-x" aria-label="Close">&times;</button><iframe title="Request info form" src="' + FORM + '?pop=' + Date.now() + '"></iframe></div>';
       document.body.appendChild(M);
       M.querySelector(".npcm-b").onclick = closeForm;
       M.querySelector(".npcm-x").onclick = closeForm;
