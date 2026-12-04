@@ -356,7 +356,7 @@
           w.d.map(function (k) {
             var c = evsOn(k, f).length, d = D(k), path = inS(k) && (f == "all" || f == "pathway");
             return '<button type="button" class="dt' + (c ? " has" : "") + '" data-k="' + k + '"><b>' + d.toLocaleDateString("en-US", { weekday: "short" }) + "</b><span>" + fm(d) + "</span><em>" + (path ? "Academy day" : c ? "Open" : "Nothing scheduled") + "</em></button>";
-          }).join("") + '</div><div class="wksu"><button type="button" class="btn" data-su="week">Sign up for this week</button><button type="button" class="btn" data-su="month">Sign up for the monthly package</button></div>';
+          }).join("") + '</div><div class="wksu"><button type="button" class="btn" data-su="daily">Sign up for a day</button><button type="button" class="btn" data-su="week">Sign up for this week</button><button type="button" class="btn" data-su="month">Sign up for the monthly package</button></div>';
       } else {
         var d = D(dk), its = evsOn(dk, f).sort(function (x, y) { return x[1] < y[1] ? -1 : 1; }), groups = {}, order = [];
         its.forEach(function (r) { if (!groups[r[3]]) { groups[r[3]] = []; order.push(r[3]); } groups[r[3]].push(r); });
@@ -377,7 +377,7 @@
       if ((t = e.target.closest("[data-go]"))) { view = t.dataset.go; draw(); return; }
       if ((t = e.target.closest(".wt"))) { wi = +t.dataset.i; view = "week"; draw(); return; }
       if ((t = e.target.closest("[data-step]"))) { wi = Math.max(0, Math.min(weeksList(flt()).length - 1, wi + (+t.dataset.step))); draw(); return; }
-      if ((t = e.target.closest("[data-su]"))) { var ww = (weeksList(flt())[wi] || {}).d || [], a0 = t.dataset.su === "day" ? D(dk) : ww[0] ? D(ww[0]) : null; var lab = a0 ? (t.dataset.su === "day" ? a0.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) : fm(a0)) : ""; openForm(null, "week=" + encodeURIComponent((t.dataset.su === "month" ? "Monthly package starting the week of " : t.dataset.su === "day" ? "Daily session on " : "Weekly package for the week of ") + lab) + "&plan=" + (t.dataset.su === "day" ? "daily" : t.dataset.su)); return; }
+      if ((t = e.target.closest("[data-su]"))) { var ww = (weeksList(flt())[wi] || {}).d || [], a0 = t.dataset.su === "day" ? D(dk) : ww[0] ? D(ww[0]) : null; var lab = a0 ? (t.dataset.su === "day" ? a0.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) : fm(a0)) : ""; openForm(null, "week=" + encodeURIComponent((t.dataset.su === "month" ? "Monthly package starting the week of " : t.dataset.su === "day" ? "Daily session on " : t.dataset.su === "daily" ? "Daily sessions during the week of " : "Weekly package for the week of ") + lab) + "&plan=" + (t.dataset.su === "day" || t.dataset.su === "daily" ? "daily" : t.dataset.su)); return; }
       if ((t = e.target.closest(".dt"))) { dk = t.dataset.k; view = "day"; draw(); }
     });
     window.__npcDay = function (k) {
@@ -676,14 +676,15 @@
     var ui = document.createElement("div");
     ui.className = "sxw";
     ui.innerHTML =
-      '<div class="sxg"><div class="sxh">1. Choose a program</div><div class="sxr"><div class="sxr tog">' + cards("sxwho", ["Junior", "Adult"]) + '</div></div><div class="sxr" id="sx-progs"></div></div>' +
+      '<div class="sxg"><div class="sxh">1. Choose a program</div><div class="sxr"><div class="sxr tog">' + cards("sxwho", ["Junior", "Adult"]) + '</div></div><div class="sxr"><select id="sx-sel" aria-label="Program"></select></div></div>' +
       '<div class="sxg"><div class="sxh">2. Choose a plan</div><div class="sxr">' + cards("sxtype", ["Daily", "Weekly", "Monthly"]) + '<span class="sxd" id="sx-dd" hidden>' + cards("sxdays", ["3 days", "5 days"]) + "</span></div></div>" +
       '<div class="sxerr" id="sx-err" role="alert" hidden></div>';
     var anchor = pr.previousElementSibling && pr.previousElementSibling.tagName === "LABEL" ? pr.previousElementSibling : pr;
     anchor.parentNode.insertBefore(ui, anchor);
     function setProgs() {
-      ui.querySelector("#sx-progs").innerHTML = cards("sxprog", PROGS[who]);
-      pr.value = ""; opts(pr, PROGS[who].map(function (x) { return (who === "junior" ? "Junior " : "Adult ") + x.split("|")[0] + " (" + x.split("|")[1] + ")"; }));
+      var names = PROGS[who].map(function (x) { return (who === "junior" ? "Junior " : "Adult ") + x.split("|")[0] + " (" + x.split("|")[1] + ")"; });
+      opts(pr, names); pr.value = "";
+      ui.querySelector("#sx-sel").innerHTML = '<option value="">Choose a program</option>' + names.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + "</option>"; }).join("");
     }
     function setPlan() {
       var dd = ui.querySelector("#sx-dd"); dd.hidden = !typ || typ === "Daily";
@@ -695,7 +696,7 @@
     ui.addEventListener("change", function (ev) {
       var t = ev.target;
       if (t.name === "sxwho") { who = /Adult/.test(t.value) ? "adult" : "junior"; setProgs(); }
-      else if (t.name === "sxprog") { var i = PROGS[who].map(function (x) { return x.split("|")[0]; }).indexOf(t.value); pr.selectedIndex = i + 1; }
+      else if (t.id === "sx-sel") { pr.value = t.value; }
       else if (t.name === "sxtype") { typ = t.value; setPlan(); }
       else if (t.name === "sxdays") { dys = t.value; setPlan(); }
       if (pr.value && pl.value) ui.querySelector("#sx-err").hidden = true;
@@ -707,7 +708,7 @@
     var st = document.createElement("style");
     st.textContent = "#rq .sxg{margin:0 0 12px}#rq .sxh{font:600 19px Inter,sans-serif;margin:0 0 6px}#rq .sxr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}#rq .sxd{display:contents}#rq .sxd[hidden]{display:none}" +
       "#rq .sx{position:relative;display:block;cursor:pointer;margin:0}#rq .sx input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}#rq .sx span{display:flex;gap:8px;min-height:48px;align-items:center;padding:8px 16px;border:2px solid #c9d1da;border-radius:999px;background:#fff;color:#0a243f;transition:.15s}#rq .sx b{font:600 18px Inter,sans-serif}#rq .sx em{font:400 16px Inter,sans-serif;font-style:normal;opacity:.8}" +
-      "#rq .sx:hover span{border-color:#0bd52b}#rq .sx input:checked+span{border-color:#0bd52b;background:#e9fbed;box-shadow:0 0 0 3px rgba(11,213,43,.3)}#rq .sx input:focus-visible+span{outline:3px solid #0a243f;outline-offset:2px}#rq .tog .sx span{min-width:100px;justify-content:center}#rq .sxd .sx:first-child{margin-left:10px}" +
+      "#rq .sx:hover span{border-color:#0bd52b}#rq .sx input:checked+span{border-color:#0bd52b;background:#e9fbed;box-shadow:0 0 0 3px rgba(11,213,43,.3)}#rq .sx input:focus-visible+span{outline:3px solid #0a243f;outline-offset:2px}#rq .tog .sx span{min-width:100px;justify-content:center}#rq .sxd .sx:first-child{margin-left:10px}#rq #sx-sel{width:100%;max-width:420px;min-height:52px;font:500 18px Inter,sans-serif;padding:8px 14px;border:2px solid #c9d1da;border-radius:12px;background:#fff;color:#0a243f}#rq #sx-sel:focus{border-color:#0bd52b;outline:none;box-shadow:0 0 0 3px rgba(11,213,43,.3)}" +
       "#rq .sxerr{font:600 18px Inter,sans-serif;color:#b00020;margin:0 0 10px}";
     document.head.appendChild(st);
     try {
@@ -716,7 +717,7 @@
       var map = { daily: "Daily", week: "Weekly", month: "Monthly" };
       if (pq && map[pq]) { var r = ui.querySelector('input[name=sxtype][value="' + map[pq] + '"]'); if (r) { r.checked = true; typ = map[pq]; setPlan(); } }
     } catch (x) {}
-    if (msg) { msg.rows = 2; var ml = msg.previousElementSibling; if (ml && ml.tagName === "LABEL") ml.textContent = "Start week or notes (optional)"; msg.placeholder = "For example: starting the week of January 4"; }
+    if (msg) { msg.rows = 2; var ml = msg.previousElementSibling; if (ml && ml.tagName === "LABEL") ml.textContent = "Start week or notes (optional)"; msg.placeholder = "Dates you would like (for example: Jan 5, 7 and 9). If you leave this blank, we will call you."; }
   }
 
   function boot() {
