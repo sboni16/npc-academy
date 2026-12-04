@@ -25,10 +25,10 @@
     ".npcm{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px}" +
     ".npcm.on{display:flex}" +
     ".npcm-b{position:absolute;inset:0;background:rgba(10,36,63,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}" +
-    ".npcm-p{position:relative;width:min(560px,100%);height:min(740px,92vh);border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 30px 80px rgba(10,36,63,.45)}" +
-    ".npcm-p iframe{width:100%;height:100%;border:0;display:block}" +
-    ".npcm-x{position:absolute;top:12px;right:12px;z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(10,36,63,.1);color:#0a243f;font:400 24px/1 Inter,sans-serif;cursor:pointer}" +
-    ".npcm-x:hover{background:rgba(10,36,63,.18)}";
+    ".npcm-p{position:relative;width:min(560px,100%);height:min(740px,92vh);border-radius:24px;overflow:hidden;background:#fff;padding:18px 0;box-sizing:border-box;box-shadow:0 30px 80px rgba(10,36,63,.45)}" +
+    ".npcm-p iframe{width:100%;height:100%;border:0;display:block;background:#fff}" +
+    ".npcm-x{position:absolute;top:10px;right:26px;z-index:3;width:44px;height:44px;padding:0;border-radius:50%;border:2px solid #0a243f;background:#fff;color:#0a243f;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(10,36,63,.25);font-size:0;line-height:0}.npcm-x:before,.npcm-x:after{content:\"\";position:absolute;left:50%;top:50%;width:18px;height:2.5px;margin:-1.25px 0 0 -9px;background:#0a243f;border-radius:2px;transform:rotate(45deg)}.npcm-x:after{transform:rotate(-45deg)}" +
+    ".npcm-x:hover{background:#0bd52b;border-color:#0bd52b}";
   document.head.appendChild(css);
 
 
@@ -706,10 +706,11 @@
       if (m) { ev.preventDefault(); ev.stopImmediatePropagation(); var e = ui.querySelector("#sx-err"); e.textContent = m; e.hidden = false; e.scrollIntoView({ block: "center", behavior: "smooth" }); }
     }, true);
     var st = document.createElement("style");
-    st.textContent = "#rq .sxg{margin:0 0 12px}#rq .sxh{font:600 19px Inter,sans-serif;margin:0 0 6px}#rq .sxr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}#rq .sxd{display:contents}#rq .sxd[hidden]{display:none}" +
+    st.textContent = "#rq .sxg{margin:0 0 12px}#rq .sxh{font:600 19px Inter,sans-serif;margin:0 0 6px}#rq .sxr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}#rq .sxd{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:8px}#rq .sxd[hidden]{display:none}" +
       "#rq .sx{position:relative;display:block;cursor:pointer;margin:0}#rq .sx input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}#rq .sx span{display:flex;gap:8px;min-height:48px;align-items:center;padding:8px 16px;border:2px solid #c9d1da;border-radius:999px;background:#fff;color:#0a243f;transition:.15s}#rq .sx b{font:600 18px Inter,sans-serif}#rq .sx em{font:400 16px Inter,sans-serif;font-style:normal;opacity:.8}" +
-      "#rq .sx:hover span{border-color:#0bd52b}#rq .sx input:checked+span{border-color:#0bd52b;background:#e9fbed;box-shadow:0 0 0 3px rgba(11,213,43,.3)}#rq .sx input:focus-visible+span{outline:3px solid #0a243f;outline-offset:2px}#rq .tog .sx span{min-width:100px;justify-content:center}#rq .sxd .sx:first-child{margin-left:10px}#rq #sx-sel{width:100%;max-width:420px;min-height:52px;font:500 18px Inter,sans-serif;padding:8px 14px;border:2px solid #c9d1da;border-radius:12px;background:#fff;color:#0a243f}#rq #sx-sel:focus{border-color:#0bd52b;outline:none;box-shadow:0 0 0 3px rgba(11,213,43,.3)}" +
+      "#rq .sx:hover span{border-color:#0bd52b}#rq .sx input:checked+span{border-color:#0bd52b;background:#e9fbed;box-shadow:0 0 0 3px rgba(11,213,43,.3)}#rq .sx input:focus-visible+span{outline:3px solid #0a243f;outline-offset:2px}#rq .tog .sx span{min-width:100px;justify-content:center}#rq #sx-sel{width:100%;max-width:420px;min-height:52px;font:500 18px Inter,sans-serif;padding:8px 14px;border:2px solid #c9d1da;border-radius:12px;background:#fff;color:#0a243f}#rq #sx-sel:focus{border-color:#0bd52b;outline:none;box-shadow:0 0 0 3px rgba(11,213,43,.3)}" +
       "#rq .sxerr{font:600 18px Inter,sans-serif;color:#b00020;margin:0 0 10px}";
+    st.textContent += "#rq{padding:56px 24px 28px!important}#rq h1{font-size:32px!important}#rq p{font-size:17px!important;margin:12px 0 18px!important}#rq label.sx{display:block;margin:0!important;font-size:inherit;letter-spacing:0;text-transform:none;font-weight:inherit}#rq form>label:not(.sx){font-size:15px!important;margin:20px 0 8px!important}#rq .w-input{height:52px!important;font-size:17px!important}#rq textarea.w-input{height:96px!important}#rq .sxg{margin:0 0 6px!important}#rq .sxh{font-size:20px!important;margin:18px 0 10px!important}#rq .w-button{width:100%;margin-top:26px!important;height:56px!important;font-size:16px!important}#rq .sxr{gap:10px!important}#rq .sxr.tog{margin-bottom:12px!important}@media(max-width:560px){#rq{padding:56px 18px 24px!important}#rq h1{font-size:28px!important}#rq .sx span{padding:8px 14px}}";
     document.head.appendChild(st);
     try {
       var qp = new URLSearchParams(location.search), wk = qp.get("week"), pq = qp.get("plan");
