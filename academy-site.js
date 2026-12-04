@@ -24,6 +24,7 @@
     ".npcx #tabs.hx{display:none}" +
     "html[style*=\"overflow: hidden\"] #npc-fab{display:none}#npc-fab{position:fixed;left:18px;bottom:18px;z-index:9990;display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 30px;border-radius:999px;background:#0bd52b;color:#0a243f;font:700 19px Inter,system-ui,sans-serif;letter-spacing:.02em;text-decoration:none;box-shadow:0 6px 20px rgba(10,36,63,.35);border:2px solid #fff;transition:transform .2s,background .2s}#npc-fab:hover,#npc-fab:focus-visible{transform:scale(1.05);background:#fff}" +
     "@media(max-width:560px){#npc-fab{left:12px;bottom:12px;min-height:54px;padding:0 24px}}" +
+    "@media(min-width:1500px){.npcx .wrap,.npcx .nb{max-width:1400px!important}}@media(min-width:1800px){.npcx .wrap,.npcx .nb{max-width:1620px!important}}@media(min-width:2200px){.npcx .wrap,.npcx .nb{max-width:1900px!important}}@media(min-width:2800px){.npcx .wrap,.npcx .nb{max-width:2300px!important}}" +
     ".npcm{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px}" +
     ".npcm.on{display:flex}" +
     ".npcm-b{position:absolute;inset:0;background:rgba(10,36,63,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}" +
