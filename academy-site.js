@@ -359,7 +359,7 @@
         h = crumbs([{ t: "All weeks", go: "weeks" }]) + '<div class="wkh2"><button type="button" data-step="-1"' + (wi ? "" : " disabled") + ' aria-label="Previous week">‹</button><div><h3>' + w.t + "</h3><p>" + fm(D(w.d[0])) + " – " + fm(D(w.d[w.d.length - 1])) + '</p></div><button type="button" data-step="1"' + (wi < W.length - 1 ? "" : " disabled") + ' aria-label="Next week">›</button></div><p class="wkq">Choose a day</p><div class="dtiles">' +
           w.d.map(function (k) {
             var c = evsOn(k, f).length, d = D(k), path = inS(k) && (f == "all" || f == "pathway");
-            return '<button type="button" class="dt' + (c ? " has" : "") + '" data-k="' + k + '"><b>' + d.toLocaleDateString("en-US", { weekday: "short" }) + "</b><span>" + fm(d) + "</span><em>" + (path ? "Academy day" : c ? "Open" : "Nothing scheduled") + "</em></button>";
+            return '<button type="button" class="dt' + (c ? " has" : "") + '" data-k="' + k + '"><b>' + d.toLocaleDateString("en-US", { weekday: "short" }) + "</b><span>" + fm(d) + "</span><em>" + (path && CAT !== "camp" ? "Academy day" : c ? "Open" : "Nothing scheduled") + "</em></button>";
           }).join("") + '</div><div class="wksu"><button type="button" class="btn" data-su="daily">Sign up for a day</button><button type="button" class="btn" data-su="week">Sign up for this week</button><button type="button" class="btn" data-su="month">Sign up for the monthly package</button></div>';
       } else {
         var d = D(dk), its = evsOn(dk, f).sort(function (x, y) { return x[1] < y[1] ? -1 : 1; }), groups = {}, order = [];
@@ -700,7 +700,7 @@
         }
       });
     }
-    var who = "junior", typ = "", dys = "";
+    var who = "", typ = "", dys = "";
     function cards(name, items) {
       return items.map(function (t) { var p = t.split("|"); return '<label class="sx"><input type="radio" name="' + name + '" value="' + esc(p[0]) + '"><span><b>' + esc(p[0]) + "</b>" + (p[1] ? "<em>" + esc(p[1]) + "</em>" : "") + "</span></label>"; }).join("");
     }
@@ -714,9 +714,9 @@
     anchor.parentNode.insertBefore(ui, anchor);
     function pname(x) { return (who === "junior" ? "Junior " : "Adult ") + x[0] + " (" + x[1].replace("Ages ", "ages ").replace("Level ", "") + ")"; }
     function setProgs() {
-      var L = PROGS[who];
+      var L = PROGS[who] || [];
       opts(pr, L.map(pname)); pr.value = "";
-      ui.querySelector("#sx-sel").innerHTML = '<option value="">Choose a program</option>' + L.map(function (x) { return '<option value="' + esc(pname(x)) + '">' + esc(x[0] + " · " + x[1] + " · " + x[2]) + "</option>"; }).join("");
+      ui.querySelector("#sx-sel").innerHTML = '<option value="">' + (who ? "Choose a program" : "Choose Junior or Adult first") + '</option>' + L.map(function (x) { return '<option value="' + esc(pname(x)) + '">' + esc(x[0] + " · " + x[1] + " · " + x[2]) + "</option>"; }).join("");
       var inf = ui.querySelector("#sx-info"); inf.hidden = true; inf.textContent = "";
     }
     function setPlan() {
@@ -724,7 +724,6 @@
       var v = typ === "Daily" ? "Daily (single session)" : typ && dys ? typ + ", " + dys : "";
       opts(pl, v ? [v] : []); pl.value = v;
     }
-    ui.querySelector('input[name=sxwho][value="Junior"]').checked = true;
     setProgs();
     ui.addEventListener("change", function (ev) {
       var t = ev.target;
