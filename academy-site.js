@@ -11,11 +11,12 @@
   /* ---------- styles ---------- */
   var css = document.createElement("style");
   css.textContent =
-    ".npcx .hs{max-width:620px;padding:28px;text-align:left}.npcx .hs h3{font-family:Oswald,sans-serif;font-size:30px;text-transform:uppercase;letter-spacing:.02em;margin:0 0 8px;color:#fff}.npcx .hs p{font-size:18px;line-height:1.5;margin:0 0 14px;color:#fff}" +
-    ".npcx .hs .ways{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}.npcx .hs .way{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:14px}.npcx .hs .way b{display:block;font-family:Oswald,sans-serif;font-size:24px;text-transform:uppercase;color:#0bd52b}.npcx .hs .way span{font-size:17px;line-height:1.4;color:#fff}" +
-    ".npcx .hs .tg{display:flex;gap:8px;margin:0 0 10px}.npcx .hs .tg button{font:600 18px Inter,sans-serif;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;cursor:pointer}.npcx .hs .tg button[aria-pressed=true]{background:#0bd52b;border-color:#0bd52b;color:#0a243f}" +
-    ".npcx .hs .pl{max-height:300px;overflow-y:auto;padding-right:6px}.npcx .hs .pr{padding:10px 0;border-top:1px solid rgba(255,255,255,.25);font-size:17px;line-height:1.4;color:#fff}.npcx .hs .pr b{font-size:19px}.npcx .hs .pr em{display:block;font-style:normal;opacity:.9}.npcx .hs small{display:block;font-size:16px;line-height:1.5;color:#fff;margin-top:10px}" +
-    "@media(max-width:640px){.npcx .hs{padding:20px}.npcx .hs .ways{grid-template-columns:1fr}.npcx .hs h3{font-size:26px}}" +
+    ".npcx .hs{max-width:520px;padding:20px;text-align:left}.npcx .hs h3{font-family:Oswald,sans-serif;font-size:26px;text-transform:uppercase;letter-spacing:.02em;margin:0 0 8px;color:#fff}.npcx .hs p{font-size:17px;line-height:1.4;margin:0 0 10px;color:#fff}" +
+    ".npcx .hs .ways{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}.npcx .hs .way{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:10px}.npcx .hs .way b{display:block;font-family:Oswald,sans-serif;font-size:21px;text-transform:uppercase;color:#0bd52b}.npcx .hs .way span{font-size:16px;line-height:1.4;color:#fff}" +
+    ".npcx .hs .tg{display:flex;gap:8px;margin:0 0 10px}.npcx .hs .tg button{font:600 17px Inter,sans-serif;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;cursor:pointer}.npcx .hs .tg button[aria-pressed=true]{background:#0bd52b;border-color:#0bd52b;color:#0a243f}" +
+    ".npcx .hs .pl{max-height:150px;overflow-y:auto;padding-right:6px}.npcx .hs .pr{padding:8px 0;border-top:1px solid rgba(255,255,255,.25);font-size:16px;line-height:1.4;color:#fff}.npcx .hs .pr b{font-size:17px}.npcx .hs .pr em{display:block;font-style:normal;opacity:.9}.npcx .hs small{display:block;font-size:15px;line-height:1.5;color:#fff;margin-top:10px}" +
+    "@media(max-width:640px){.npcx .hs{padding:16px}.npcx .hs .ways{grid-template-columns:1fr}.npcx .hs h3{font-size:26px}}" +
+    ".npcx .wksu{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}.npcx .wksu .btn{font-size:18px;padding:14px 22px}" +
     ".npcx .nxw{overflow-y:auto;overflow-x:hidden;position:relative;padding-right:8px;scrollbar-width:auto;scrollbar-color:rgba(255,255,255,.85) rgba(255,255,255,.22)}" +
     ".npcx .nxw::-webkit-scrollbar{width:12px}.npcx .nxw::-webkit-scrollbar-track{background:rgba(255,255,255,.22);border-radius:8px}.npcx .nxw::-webkit-scrollbar-thumb{background:rgba(255,255,255,.85);border-radius:8px;border:2px solid rgba(10,36,63,.25)}" +
     "@media(min-width:1400px){.npcx .nextup{max-width:520px;padding:30px}.npcx .nextup small{font-size:14px}.npcx .nu{gap:16px;padding:16px 0}.npcx .nu .d{font-size:28px;min-width:56px}.npcx .nu .d span{font-size:12px}.npcx .nu b{font-size:19px}.npcx .nu em{font-size:16px}.npcx .nu .btn.sm{font-size:16px;padding:11px 22px}}" +
@@ -337,7 +338,7 @@
       var out = [], pre = [];
       raw.forEach(function (r) { if (r[0] < START && r[0] >= tk && (f == "all" || r[3] == f) && pre.indexOf(r[0]) < 0) pre.push(r[0]); });
       if (pre.length) out.push({ t: "Before Week 1", d: pre.sort() });
-      for (var i = 0; i < total; i++) { var ds = []; for (var j = 0; j < 7; j++) { var d = new Date(S); d.setDate(d.getDate() + i * 7 + j); ds.push(KK(d)); } out.push({ t: "Week " + (i + 1), d: ds }); }
+      for (var i = 0; i < total; i++) { var ds = []; for (var j = 0; j < 5; j++) { var d = new Date(S); d.setDate(d.getDate() + i * 7 + j); ds.push(KK(d)); } out.push({ t: "Week " + (i + 1), d: ds }); }
       return out;
     }
     function countW(w, f) { var n = 0; w.d.forEach(function (k) { n += evsOn(k, f).length; }); return n; }
@@ -355,7 +356,7 @@
           w.d.map(function (k) {
             var c = evsOn(k, f).length, d = D(k), path = inS(k) && (f == "all" || f == "pathway");
             return '<button type="button" class="dt' + (c ? " has" : "") + '" data-k="' + k + '"><b>' + d.toLocaleDateString("en-US", { weekday: "short" }) + "</b><span>" + fm(d) + "</span><em>" + (c ? c + " sessions" : path ? "Pathway only" : "Nothing scheduled") + "</em></button>";
-          }).join("") + "</div>";
+          }).join("") + '</div><div class="wksu"><button type="button" class="btn" data-su="week">Sign up for this week</button><button type="button" class="btn" data-su="month">Sign up for the monthly package</button></div>';
       } else {
         var d = D(dk), its = evsOn(dk, f).sort(function (x, y) { return x[1] < y[1] ? -1 : 1; }), groups = {}, order = [];
         its.forEach(function (r) { if (!groups[r[3]]) { groups[r[3]] = []; order.push(r[3]); } groups[r[3]].push(r); });
@@ -375,6 +376,7 @@
       if ((t = e.target.closest("[data-go]"))) { view = t.dataset.go; draw(); return; }
       if ((t = e.target.closest(".wt"))) { wi = +t.dataset.i; view = "week"; draw(); return; }
       if ((t = e.target.closest("[data-step]"))) { wi = Math.max(0, Math.min(weeksList(flt()).length - 1, wi + (+t.dataset.step))); draw(); return; }
+      if ((t = e.target.closest("[data-su]"))) { var ww = (weeksList(flt())[wi] || {}).d || [], a0 = ww[0] ? D(ww[0]) : null; var lab = a0 ? fm(a0) : ""; openForm(null, "week=" + encodeURIComponent((t.dataset.su === "month" ? "Monthly package starting the week of " : "Weekly package for the week of ") + lab) + "&plan=" + t.dataset.su); return; }
       if ((t = e.target.closest(".dt"))) { dk = t.dataset.k; view = "day"; draw(); }
     });
     window.__npcDay = function (k) {
@@ -397,7 +399,7 @@
 
   /* ---------- Request info modal ---------- */
   var M, lastFocus;
-  function openForm(e) {
+  function openForm(e, qs) {
     if (e) e.preventDefault();
     if (!M) {
       M = document.createElement("div");
@@ -417,6 +419,7 @@
         } catch (x) {}
       });
     }
+    if (qs) M.querySelector("iframe").src = FORM + "?pop=" + Date.now() + "&" + qs;
     lastFocus = document.activeElement;
     M.classList.add("on");
     document.documentElement.style.overflow = "hidden";
@@ -641,7 +644,7 @@
     junior: ["Future Stars|Ages 4–6", "Development|Ages 7–10", "Competitive|Ages 11–14", "Performance|Level 3.5–4.0", "High Performance|Level 4.0+", "Academy Package|Level 4.0+"],
     adult: ["Future Stars|Beginner", "Development|Level 2.5–3.0", "Competitive|Level 3.0–3.5", "Performance|Level 3.5–4.0", "High Performance|Level 4.0+", "Academy Package|Level 4.0+"]
   };
-  var PLANS = ["Daily|One single session", "Weekly, 3 days|One week, 3 days", "Weekly, 5 days|One week, 5 days", "Monthly, 3 days a week|A full month, 3 days each week", "Monthly, 5 days a week|A full month, 5 days each week"];
+  var PLANS = ["Daily|", "Weekly|3 days", "Weekly|5 days", "Monthly|3 days a week", "Monthly|5 days a week"];
   var DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
   function signupForm() {
     var pr = document.getElementById("program"), pl = document.getElementById("plan");
@@ -653,25 +656,24 @@
     hide(pr); hide(pl);
     var who = "junior";
     try { var w = new URLSearchParams(location.search).get("program"); if (w && /adult/i.test(w)) who = "adult"; } catch (x) {}
-    function cards(name, items, withSub) {
-      return items.map(function (t, i) { var p = t.split("|"); return '<label class="sx"><input type="radio" name="' + name + '" value="' + esc(p[0]) + '"><span><b>' + esc(p[0]) + "</b>" + (p[1] ? "<em>" + esc(p[1]) + "</em>" : "") + "</span></label>"; }).join("");
+    function cards(name, items) {
+      return items.map(function (t) { var p = t.split("|"); return '<label class="sx"><input type="radio" name="' + name + '" value="' + esc(p[1] && name === "sxplan" ? p[0] + ", " + p[1] : p[0]) + '"><span><b>' + esc(p[0]) + "</b>" + (p[1] ? "<em>" + esc(p[1]) + "</em>" : "") + "</span></label>"; }).join("");
     }
     var ui = document.createElement("div");
     ui.className = "sxw";
     ui.innerHTML =
-      '<div class="sxg" id="sx-who"><div class="sxh">1. Who is signing up?</div><div class="sxr two">' + cards("sxwho", ["Junior player|Ages 4–14 and juniors at 4.0+", "Adult player|Adults of every level"]) + '</div></div>' +
-      '<div class="sxg" id="sx-prog"><div class="sxh">2. Choose a program</div><div class="sxr" id="sx-progs"></div></div>' +
-      '<div class="sxg" id="sx-plan"><div class="sxh">3. Choose your plan</div><div class="sxr">' + cards("sxplan", PLANS) + '</div></div>' +
-      '<div class="sxg" id="sx-days"><div class="sxh">4. Preferred days <span>(optional, Monday to Friday)</span></div><div class="sxr days">' + DAYS.map(function (d) { return '<label class="sx"><input type="checkbox" value="' + d + '"><span><b>' + d.slice(0, 3) + "</b></span></label>"; }).join("") + "</div></div>" +
+      '<div class="sxg"><div class="sxh">Program</div><div class="sxr tog">' + cards("sxwho", ["Junior", "Adult"]) + '</div><div class="sxr" id="sx-progs"></div></div>' +
+      '<div class="sxg"><div class="sxh">Plan</div><div class="sxr">' + cards("sxplan", PLANS) + '</div></div>' +
+      '<div class="sxg"><div class="sxh">Preferred days <span>(optional)</span></div><div class="sxr days">' + DAYS.map(function (d) { return '<label class="sx"><input type="checkbox" value="' + d + '"><span><b>' + d.slice(0, 3) + "</b></span></label>"; }).join("") + "</div></div>" +
       '<div class="sxerr" id="sx-err" role="alert" hidden>Please choose a program and a plan to continue.</div>';
     var anchor = pr.previousElementSibling && pr.previousElementSibling.tagName === "LABEL" ? pr.previousElementSibling : pr;
     anchor.parentNode.insertBefore(ui, anchor);
     function setProgs() {
       ui.querySelector("#sx-progs").innerHTML = cards("sxprog", PROGS[who]);
-      pr.value = ""; opts(pr, PROGS[who].map(function (x) { return (who === "junior" ? "Junior " : "Adult ") + x.split("|")[0] + " (" + x.split("|")[1].replace("Level ", "").replace("Ages ", "ages ").toLowerCase() + ")"; }));
+      pr.value = ""; opts(pr, PROGS[who].map(function (x) { return (who === "junior" ? "Junior " : "Adult ") + x.split("|")[0] + " (" + x.split("|")[1] + ")"; }));
     }
-    opts(pl, PLANS.map(function (x) { return x.split("|")[0]; }));
-    ui.querySelector('input[name=sxwho][value="' + (who === "junior" ? "Junior player" : "Adult player") + '"]').checked = true;
+    opts(pl, PLANS.map(function (x) { var q = x.split("|"); return q[1] ? q[0] + ", " + q[1] : q[0]; }));
+    ui.querySelector('input[name=sxwho][value="' + (who === "junior" ? "Junior" : "Adult") + '"]').checked = true;
     setProgs();
     ui.addEventListener("change", function (ev) {
       var t = ev.target;
@@ -689,12 +691,17 @@
       }
     }, true);
     var st = document.createElement("style");
-    st.textContent = "#rq .sxg{margin:0 0 22px}#rq .sxh{font:600 22px Inter,sans-serif;margin:0 0 10px}#rq .sxh span{font-weight:400;font-size:18px;opacity:.75}#rq .sxr{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}#rq .sxr.two{grid-template-columns:repeat(2,1fr)}#rq .sxr.days{grid-template-columns:repeat(5,1fr)}" +
-      "#rq .sx{position:relative;display:block;cursor:pointer;margin:0}#rq .sx input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}#rq .sx span{display:block;min-height:64px;padding:14px 16px;border:2px solid #c9d1da;border-radius:14px;background:#fff;color:#0a243f;transition:.15s}#rq .sx b{display:block;font:600 20px Inter,sans-serif}#rq .sx em{display:block;font:400 17px Inter,sans-serif;font-style:normal;margin-top:2px;opacity:.8}" +
-      "#rq .sx:hover span{border-color:#0bd52b}#rq .sx input:checked+span{border-color:#0bd52b;background:#e9fbed;box-shadow:0 0 0 3px rgba(11,213,43,.3)}#rq .sx input:focus-visible+span{outline:3px solid #0a243f;outline-offset:2px}#rq .days .sx span{text-align:center;padding:14px 4px}" +
-      "#rq .sxerr{font:600 19px Inter,sans-serif;color:#b00020;margin:0 0 14px}@media(max-width:560px){#rq .sxr,#rq .sxr.two{grid-template-columns:1fr}#rq .sxr.days{grid-template-columns:repeat(5,1fr)}#rq .days .sx b{font-size:17px}}";
+    st.textContent = "#rq .sxg{margin:0 0 14px}#rq .sxh{font:600 19px Inter,sans-serif;margin:0 0 6px}#rq .sxh span{font-weight:400;font-size:17px;opacity:.75}#rq .sxr{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}" +
+      "#rq .sx{position:relative;display:block;cursor:pointer;margin:0}#rq .sx input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}#rq .sx span{display:flex;gap:8px;align-items:baseline;min-height:48px;align-items:center;padding:8px 16px;border:2px solid #c9d1da;border-radius:999px;background:#fff;color:#0a243f;transition:.15s}#rq .sx b{font:600 18px Inter,sans-serif}#rq .sx em{font:400 16px Inter,sans-serif;font-style:normal;opacity:.8}" +
+      "#rq .sx:hover span{border-color:#0bd52b}#rq .sx input:checked+span{border-color:#0bd52b;background:#e9fbed;box-shadow:0 0 0 3px rgba(11,213,43,.3)}#rq .sx input:focus-visible+span{outline:3px solid #0a243f;outline-offset:2px}#rq .tog .sx span{min-width:110px;justify-content:center}" +
+      "#rq .sxerr{font:600 18px Inter,sans-serif;color:#b00020;margin:0 0 10px}";
     document.head.appendChild(st);
-    if (msg) { var ml = msg.previousElementSibling; if (ml && ml.tagName === "LABEL") ml.textContent = "Start week or anything else we should know (optional)"; msg.placeholder = "For example: starting the week of January 4"; }
+    try {
+      var qp = new URLSearchParams(location.search), wk = qp.get("week"), pq = qp.get("plan");
+      if (msg && wk) msg.value = wk;
+      if (pq) { var first = ui.querySelector('input[name=sxplan][value^="' + (pq === "month" ? "Monthly" : "Weekly") + '"]'); if (first) { first.checked = true; pl.value = first.value; } }
+    } catch (x) {}
+    if (msg) { var ml = msg.previousElementSibling; if (ml && ml.tagName === "LABEL") ml.textContent = "Start week or notes (optional)"; msg.placeholder = "For example: starting the week of January 4"; }
   }
 
   function boot() {
