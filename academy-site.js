@@ -439,7 +439,7 @@
   window.addEventListener("message", function (e) { if (e.data === "npc-close-form") closeForm(); });
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest('a[href^="mailto:academy@usopnpc.com"],a[href="#request"]');
-    if (a) openForm(e);
+    if (a) openForm(e, a.getAttribute("data-plan") ? "plan=" + a.getAttribute("data-plan") : undefined);
   }, true);
 
   /* ---------- external links open in a new tab ---------- */
@@ -600,7 +600,7 @@
   };
   function faqs() {
     var f = document.getElementById("faqs"), Q = FAQS[CAT];
-    if (!f || !Q) return;
+    if (!f || !Q || f.children.length) return;
     f.innerHTML = Q.map(function (q) {
       return '<div class="glass fq rv in"><button aria-expanded="false">' + esc(q[0]) + '<svg aria-hidden="true"><use href="#i-plus"/></svg></button><div><p>' + esc(q[1]) + "</p></div></div>";
     }).join("");
