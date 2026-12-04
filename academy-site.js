@@ -737,8 +737,8 @@
       var m = !pr.value ? "Please choose a program." : !typ ? "Please choose Daily, Weekly or Monthly." : !pl.value ? "Please choose 3 days or 5 days." : "";
       if (m) { ev.preventDefault(); ev.stopImmediatePropagation(); var e = ui.querySelector("#sx-err"); e.textContent = m; e.hidden = false; e.scrollIntoView({ block: "center", behavior: "smooth" }); }
       else {
-        var ctl = ui.querySelectorAll("input,select"); [].forEach.call(ctl, function (c) { c.disabled = true; });
-        setTimeout(function () { [].forEach.call(ctl, function (c) { c.disabled = false; }); }, 2500);
+        var par = ui.parentNode, nxt = ui.nextSibling;
+        if (par) { par.removeChild(ui); setTimeout(function () { if (!ui.parentNode) par.insertBefore(ui, nxt && nxt.parentNode === par ? nxt : null); }, 2500); }
       }
     }, true);
     var st = document.createElement("style");
