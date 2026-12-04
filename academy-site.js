@@ -348,19 +348,20 @@
       if (view == "weeks") {
         h = '<p class="wkq">Choose a week</p><div class="wtiles">' + W.map(function (w, i) {
           var c = countW(w, f), path = w.d.some(inS) && (f == "all" || f == "pathway");
-          return '<button type="button" class="wt' + (c ? " has" : "") + '" data-i="' + i + '"><b>' + w.t + "</b><span>" + fm(D(w.d[0])) + " – " + fm(D(w.d[w.d.length - 1])) + "</span><em>" + (c ? c + " sessions" : path ? "Pathway training" : "Nothing scheduled") + "</em></button>";
+          return '<button type="button" class="wt' + (c ? " has" : "") + '" data-i="' + i + '"><b>' + w.t + "</b><span>" + fm(D(w.d[0])) + " – " + fm(D(w.d[w.d.length - 1])) + "</span><em>" + (path ? "Academy training" : c ? "Open" : "Nothing scheduled") + "</em></button>";
         }).join("") + "</div>";
       } else if (view == "week") {
         var w = W[wi] || W[0];
         h = crumbs([{ t: "All weeks", go: "weeks" }]) + '<div class="wkh2"><button type="button" data-step="-1"' + (wi ? "" : " disabled") + ' aria-label="Previous week">‹</button><div><h3>' + w.t + "</h3><p>" + fm(D(w.d[0])) + " – " + fm(D(w.d[w.d.length - 1])) + '</p></div><button type="button" data-step="1"' + (wi < W.length - 1 ? "" : " disabled") + ' aria-label="Next week">›</button></div><p class="wkq">Choose a day</p><div class="dtiles">' +
           w.d.map(function (k) {
             var c = evsOn(k, f).length, d = D(k), path = inS(k) && (f == "all" || f == "pathway");
-            return '<button type="button" class="dt' + (c ? " has" : "") + '" data-k="' + k + '"><b>' + d.toLocaleDateString("en-US", { weekday: "short" }) + "</b><span>" + fm(d) + "</span><em>" + (c ? c + " sessions" : path ? "Pathway only" : "Nothing scheduled") + "</em></button>";
+            return '<button type="button" class="dt' + (c ? " has" : "") + '" data-k="' + k + '"><b>' + d.toLocaleDateString("en-US", { weekday: "short" }) + "</b><span>" + fm(d) + "</span><em>" + (path ? "Academy day" : c ? "Open" : "Nothing scheduled") + "</em></button>";
           }).join("") + '</div><div class="wksu"><button type="button" class="btn" data-su="week">Sign up for this week</button><button type="button" class="btn" data-su="month">Sign up for the monthly package</button></div>';
       } else {
         var d = D(dk), its = evsOn(dk, f).sort(function (x, y) { return x[1] < y[1] ? -1 : 1; }), groups = {}, order = [];
         its.forEach(function (r) { if (!groups[r[3]]) { groups[r[3]] = []; order.push(r[3]); } groups[r[3]].push(r); });
         h = crumbs([{ t: "All weeks", go: "weeks" }, { t: (W[wi] || W[0]).t, go: "week" }]) + '<div class="wkh2 one"><div><h3>' + d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) + "</h3></div></div>";
+        h += '<div class="wksu"><button type="button" class="btn" data-su="day">Sign up for this day</button></div>';
         if (inS(dk) && (f == "all" || f == "pathway")) h += '<div class="sg"><h4><i style="--c:var(--pathway)"></i>Academy Pathway</h4><div class="sr"><span class="tm">Mon–Fri</span><b>Training for all levels</b></div></div>';
         order.forEach(function (t) {
           h += '<div class="sg"><h4><i style="--c:var(--' + t + ',var(--ink))"></i>' + (GN[t] || "Sessions") + "</h4>" + groups[t].map(function (r) {
@@ -376,7 +377,7 @@
       if ((t = e.target.closest("[data-go]"))) { view = t.dataset.go; draw(); return; }
       if ((t = e.target.closest(".wt"))) { wi = +t.dataset.i; view = "week"; draw(); return; }
       if ((t = e.target.closest("[data-step]"))) { wi = Math.max(0, Math.min(weeksList(flt()).length - 1, wi + (+t.dataset.step))); draw(); return; }
-      if ((t = e.target.closest("[data-su]"))) { var ww = (weeksList(flt())[wi] || {}).d || [], a0 = ww[0] ? D(ww[0]) : null; var lab = a0 ? fm(a0) : ""; openForm(null, "week=" + encodeURIComponent((t.dataset.su === "month" ? "Monthly package starting the week of " : "Weekly package for the week of ") + lab) + "&plan=" + t.dataset.su); return; }
+      if ((t = e.target.closest("[data-su]"))) { var ww = (weeksList(flt())[wi] || {}).d || [], a0 = t.dataset.su === "day" ? D(dk) : ww[0] ? D(ww[0]) : null; var lab = a0 ? (t.dataset.su === "day" ? a0.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) : fm(a0)) : ""; openForm(null, "week=" + encodeURIComponent((t.dataset.su === "month" ? "Monthly package starting the week of " : t.dataset.su === "day" ? "Daily session on " : "Weekly package for the week of ") + lab) + "&plan=" + (t.dataset.su === "day" ? "daily" : t.dataset.su)); return; }
       if ((t = e.target.closest(".dt"))) { dk = t.dataset.k; view = "day"; draw(); }
     });
     window.__npcDay = function (k) {
@@ -641,11 +642,9 @@
   }
   /* ---------- Sign up form: Program and Plan dropdowns ---------- */
   var PROGS = {
-    junior: ["Future Stars|Ages 4–6", "Development|Ages 7–10", "Competitive|Ages 11–14", "Performance|Level 3.5–4.0", "High Performance|Level 4.0+", "Academy Package|Level 4.0+"],
-    adult: ["Future Stars|Beginner", "Development|Level 2.5–3.0", "Competitive|Level 3.0–3.5", "Performance|Level 3.5–4.0", "High Performance|Level 4.0+", "Academy Package|Level 4.0+"]
+    junior: ["Future Stars|4–6", "Development|7–10", "Competitive|11–14", "Performance|3.5–4.0", "High Performance|4.0+", "Academy Package|4.0+"],
+    adult: ["Future Stars|Beginner", "Development|2.5–3.0", "Competitive|3.0–3.5", "Performance|3.5–4.0", "High Performance|4.0+", "Academy Package|4.0+"]
   };
-  var PLANS = ["Daily|", "Weekly|3 days", "Weekly|5 days", "Monthly|3 days a week", "Monthly|5 days a week"];
-  var DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
   function signupForm() {
     var pr = document.getElementById("program"), pl = document.getElementById("plan");
     if (!pr || !pl || pr.getAttribute("data-filled")) return;
@@ -654,54 +653,70 @@
     function opts(sel, arr) { sel.innerHTML = '<option value=""></option>' + arr.map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + "</option>"; }).join(""); }
     function hide(sel) { var l = sel.previousElementSibling; if (l && l.tagName === "LABEL") l.style.display = "none"; sel.style.cssText = "position:absolute;opacity:0;height:1px;width:1px;pointer-events:none"; sel.tabIndex = -1; sel.removeAttribute("required"); }
     hide(pr); hide(pl);
-    var who = "junior";
-    try { var w = new URLSearchParams(location.search).get("program"); if (w && /adult/i.test(w)) who = "adult"; } catch (x) {}
+    /* contact fields: first and last name, email, phone all required; remove the player box */
+    if (form) {
+      [].forEach.call(form.querySelectorAll("input"), function (i) {
+        var l = i.previousElementSibling, lt = l && l.tagName === "LABEL" ? l.textContent : "";
+        if (/player/i.test(lt) || /player/i.test(i.name || "")) { if (l) l.style.display = "none"; i.style.display = "none"; i.removeAttribute("required"); return; }
+        var ty = (i.type || "").toLowerCase(), nm = (i.name || "").toLowerCase();
+        if (ty === "submit" || ty === "hidden" || ty === "radio" || ty === "checkbox") return;
+        if (ty === "email" || ty === "tel" || /name|email|phone/.test(nm)) {
+          i.required = true; i.setAttribute("aria-required", "true");
+          if (l && /name/.test(nm) && !/email/.test(nm)) { l.textContent = "First and last name"; i.placeholder = "For example: Sam Jones"; }
+          if (l && /email/.test(nm)) l.textContent = "Email";
+          if (l && /phone/.test(nm)) l.textContent = "Phone number";
+          if (ty === "tel") i.autocomplete = "tel";
+        }
+      });
+    }
+    var who = "junior", typ = "", dys = "";
     function cards(name, items) {
-      return items.map(function (t) { var p = t.split("|"); return '<label class="sx"><input type="radio" name="' + name + '" value="' + esc(p[1] && name === "sxplan" ? p[0] + ", " + p[1] : p[0]) + '"><span><b>' + esc(p[0]) + "</b>" + (p[1] ? "<em>" + esc(p[1]) + "</em>" : "") + "</span></label>"; }).join("");
+      return items.map(function (t) { var p = t.split("|"); return '<label class="sx"><input type="radio" name="' + name + '" value="' + esc(p[0]) + '"><span><b>' + esc(p[0]) + "</b>" + (p[1] ? "<em>" + esc(p[1]) + "</em>" : "") + "</span></label>"; }).join("");
     }
     var ui = document.createElement("div");
     ui.className = "sxw";
     ui.innerHTML =
-      '<div class="sxg"><div class="sxh">Program</div><div class="sxr tog">' + cards("sxwho", ["Junior", "Adult"]) + '</div><div class="sxr" id="sx-progs"></div></div>' +
-      '<div class="sxg"><div class="sxh">Plan</div><div class="sxr">' + cards("sxplan", PLANS) + '</div></div>' +
-      '<div class="sxg"><div class="sxh">Preferred days <span>(optional)</span></div><div class="sxr days">' + DAYS.map(function (d) { return '<label class="sx"><input type="checkbox" value="' + d + '"><span><b>' + d.slice(0, 3) + "</b></span></label>"; }).join("") + "</div></div>" +
-      '<div class="sxerr" id="sx-err" role="alert" hidden>Please choose a program and a plan to continue.</div>';
+      '<div class="sxg"><div class="sxh">1. Choose a program</div><div class="sxr"><div class="sxr tog">' + cards("sxwho", ["Junior", "Adult"]) + '</div></div><div class="sxr" id="sx-progs"></div></div>' +
+      '<div class="sxg"><div class="sxh">2. Choose a plan</div><div class="sxr">' + cards("sxtype", ["Daily", "Weekly", "Monthly"]) + '<span class="sxd" id="sx-dd" hidden>' + cards("sxdays", ["3 days", "5 days"]) + "</span></div></div>" +
+      '<div class="sxerr" id="sx-err" role="alert" hidden></div>';
     var anchor = pr.previousElementSibling && pr.previousElementSibling.tagName === "LABEL" ? pr.previousElementSibling : pr;
     anchor.parentNode.insertBefore(ui, anchor);
     function setProgs() {
       ui.querySelector("#sx-progs").innerHTML = cards("sxprog", PROGS[who]);
       pr.value = ""; opts(pr, PROGS[who].map(function (x) { return (who === "junior" ? "Junior " : "Adult ") + x.split("|")[0] + " (" + x.split("|")[1] + ")"; }));
     }
-    opts(pl, PLANS.map(function (x) { var q = x.split("|"); return q[1] ? q[0] + ", " + q[1] : q[0]; }));
-    ui.querySelector('input[name=sxwho][value="' + (who === "junior" ? "Junior" : "Adult") + '"]').checked = true;
+    function setPlan() {
+      var dd = ui.querySelector("#sx-dd"); dd.hidden = !typ || typ === "Daily";
+      var v = typ === "Daily" ? "Daily (single session)" : typ && dys ? typ + ", " + dys : "";
+      opts(pl, v ? [v] : []); pl.value = v;
+    }
+    ui.querySelector('input[name=sxwho][value="Junior"]').checked = true;
     setProgs();
     ui.addEventListener("change", function (ev) {
       var t = ev.target;
       if (t.name === "sxwho") { who = /Adult/.test(t.value) ? "adult" : "junior"; setProgs(); }
       else if (t.name === "sxprog") { var i = PROGS[who].map(function (x) { return x.split("|")[0]; }).indexOf(t.value); pr.selectedIndex = i + 1; }
-      else if (t.name === "sxplan") { pl.value = t.value; }
+      else if (t.name === "sxtype") { typ = t.value; setPlan(); }
+      else if (t.name === "sxdays") { dys = t.value; setPlan(); }
       if (pr.value && pl.value) ui.querySelector("#sx-err").hidden = true;
     });
     if (form) form.addEventListener("submit", function (ev) {
-      if (!pr.value || !pl.value) { ev.preventDefault(); ev.stopImmediatePropagation(); var e = ui.querySelector("#sx-err"); e.hidden = false; e.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
-      if (msg) {
-        if (msg.getAttribute("data-orig") === null) msg.setAttribute("data-orig", msg.value);
-        var d = [].map.call(ui.querySelectorAll(".days input:checked"), function (c) { return c.value; });
-        msg.value = (d.length ? "Preferred days: " + d.join(", ") + ". " : "") + msg.getAttribute("data-orig");
-      }
+      var m = !pr.value ? "Please choose a program." : !typ ? "Please choose Daily, Weekly or Monthly." : !pl.value ? "Please choose 3 days or 5 days." : "";
+      if (m) { ev.preventDefault(); ev.stopImmediatePropagation(); var e = ui.querySelector("#sx-err"); e.textContent = m; e.hidden = false; e.scrollIntoView({ block: "center", behavior: "smooth" }); }
     }, true);
     var st = document.createElement("style");
-    st.textContent = "#rq .sxg{margin:0 0 14px}#rq .sxh{font:600 19px Inter,sans-serif;margin:0 0 6px}#rq .sxh span{font-weight:400;font-size:17px;opacity:.75}#rq .sxr{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}" +
-      "#rq .sx{position:relative;display:block;cursor:pointer;margin:0}#rq .sx input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}#rq .sx span{display:flex;gap:8px;align-items:baseline;min-height:48px;align-items:center;padding:8px 16px;border:2px solid #c9d1da;border-radius:999px;background:#fff;color:#0a243f;transition:.15s}#rq .sx b{font:600 18px Inter,sans-serif}#rq .sx em{font:400 16px Inter,sans-serif;font-style:normal;opacity:.8}" +
-      "#rq .sx:hover span{border-color:#0bd52b}#rq .sx input:checked+span{border-color:#0bd52b;background:#e9fbed;box-shadow:0 0 0 3px rgba(11,213,43,.3)}#rq .sx input:focus-visible+span{outline:3px solid #0a243f;outline-offset:2px}#rq .tog .sx span{min-width:110px;justify-content:center}" +
+    st.textContent = "#rq .sxg{margin:0 0 12px}#rq .sxh{font:600 19px Inter,sans-serif;margin:0 0 6px}#rq .sxr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}#rq .sxd{display:contents}#rq .sxd[hidden]{display:none}" +
+      "#rq .sx{position:relative;display:block;cursor:pointer;margin:0}#rq .sx input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}#rq .sx span{display:flex;gap:8px;min-height:48px;align-items:center;padding:8px 16px;border:2px solid #c9d1da;border-radius:999px;background:#fff;color:#0a243f;transition:.15s}#rq .sx b{font:600 18px Inter,sans-serif}#rq .sx em{font:400 16px Inter,sans-serif;font-style:normal;opacity:.8}" +
+      "#rq .sx:hover span{border-color:#0bd52b}#rq .sx input:checked+span{border-color:#0bd52b;background:#e9fbed;box-shadow:0 0 0 3px rgba(11,213,43,.3)}#rq .sx input:focus-visible+span{outline:3px solid #0a243f;outline-offset:2px}#rq .tog .sx span{min-width:100px;justify-content:center}#rq .sxd .sx:first-child{margin-left:10px}" +
       "#rq .sxerr{font:600 18px Inter,sans-serif;color:#b00020;margin:0 0 10px}";
     document.head.appendChild(st);
     try {
       var qp = new URLSearchParams(location.search), wk = qp.get("week"), pq = qp.get("plan");
       if (msg && wk) msg.value = wk;
-      if (pq) { var first = ui.querySelector('input[name=sxplan][value^="' + (pq === "month" ? "Monthly" : "Weekly") + '"]'); if (first) { first.checked = true; pl.value = first.value; } }
+      var map = { daily: "Daily", week: "Weekly", month: "Monthly" };
+      if (pq && map[pq]) { var r = ui.querySelector('input[name=sxtype][value="' + map[pq] + '"]'); if (r) { r.checked = true; typ = map[pq]; setPlan(); } }
     } catch (x) {}
-    if (msg) { var ml = msg.previousElementSibling; if (ml && ml.tagName === "LABEL") ml.textContent = "Start week or notes (optional)"; msg.placeholder = "For example: starting the week of January 4"; }
+    if (msg) { msg.rows = 2; var ml = msg.previousElementSibling; if (ml && ml.tagName === "LABEL") ml.textContent = "Start week or notes (optional)"; msg.placeholder = "For example: starting the week of January 4"; }
   }
 
   function boot() {
