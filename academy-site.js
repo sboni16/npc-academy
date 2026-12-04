@@ -591,6 +591,13 @@
       if (a.classList.contains("c2")) { var sp = document.createElement("span"); sp.className = a.className; sp.setAttribute("style", a.getAttribute("style") || ""); sp.innerHTML = a.innerHTML; a.replaceWith(sp); return; }
       a.setAttribute("href", "#request"); a.removeAttribute("target"); a.removeAttribute("rel"); relabel(a);
     });
+    var cal = document.getElementById("calendar");
+    if (cal) {
+      var ld = cal.querySelector(".lead"); if (ld && /court reserve/i.test(ld.textContent)) ld.textContent = "Tap any day to see what is on court. When you are ready, tap Sign up at the top of the page.";
+      var ey = cal.querySelector(".eyebrow"); if (ey && /book your session/i.test(ey.textContent)) { var sv0 = ey.querySelector("svg"); ey.innerHTML = (sv0 ? sv0.outerHTML : "") + "The schedule"; }
+      var up = document.getElementById("upd"); if (up && /court reserve|sign-up links/i.test(up.textContent)) up.textContent = "Schedule for the Academy season";
+      var al = document.getElementById("all"); if (al && al.tagName === "A") al.remove();
+    }
     [].forEach.call(document.querySelectorAll('.npcx a[href="#request"], .npcx a[href^="mailto:academy@usopnpc.com"]'), function (a) {
       if (/request info|book a session|^info\b|get info/i.test(a.textContent.trim())) relabel(a);
     });
@@ -603,9 +610,10 @@
   /* ---------- Sign up form: Program and Plan dropdowns ---------- */
   var PROGS = [
     ["Junior programs", ["Junior Future Stars (ages 4\u20136)", "Junior Development (ages 7\u201310)", "Junior Competitive (ages 11\u201314)", "Junior Performance (3.5\u20134.0)", "Junior High Performance (4.0+)", "Junior Academy Package (4.0+)"]],
-    ["Adult programs", ["Adult Future Stars (beginner)", "Adult Development (2.5\u20133.0)", "Adult Competitive (3.0\u20133.5)", "Adult Performance (3.5\u20134.0)", "Adult High Performance (4.0+)", "Adult Academy Package (4.0+)"]]
+    ["Adult programs", ["Adult Future Stars (beginner)", "Adult Development (2.5\u20133.0)", "Adult Competitive (3.0\u20133.5)", "Adult Performance (3.5\u20134.0)", "Adult High Performance (4.0+)", "Adult Academy Package (4.0+)"]],
+    ["Camps and experiences", ["Christmas Camp: Group 4.5+ (Dec 27\u201328)", "Camp #2: Group A 3.5\u20133.9 (Feb 4\u20135)", "Camp #2: Group B 4.0\u20134.75 (Feb 4\u20135)", "Play with a Pro with Jay", "Private lessons"]]
   ];
-  var PLANS = ["Daily (single session)", "Weekly: 3 days", "Weekly: 5 days", "Monthly: 3 days per week", "Monthly: 5 days per week"];
+  var PLANS = ["Daily (single session)", "Weekly: 3 days", "Weekly: 5 days", "Monthly: 3 days per week", "Monthly: 5 days per week", "Camp or single experience"];
   function fillSelect(sel, ph, groups) {
     if (!sel || sel.tagName !== "SELECT" || sel.getAttribute("data-filled")) return;
     sel.setAttribute("data-filled", "1");
