@@ -637,31 +637,64 @@
     new MutationObserver(function () { clearTimeout(noCRt); noCRt = setTimeout(noCR, 60); }).observe(document.body, { childList: true, subtree: true });
   }
   /* ---------- Sign up form: Program and Plan dropdowns ---------- */
-  var PROGS = [
-    ["Junior programs", ["Junior Future Stars (ages 4\u20136)", "Junior Development (ages 7\u201310)", "Junior Competitive (ages 11\u201314)", "Junior Performance (3.5\u20134.0)", "Junior High Performance (4.0+)", "Junior Academy Package (4.0+)"]],
-    ["Adult programs", ["Adult Future Stars (beginner)", "Adult Development (2.5\u20133.0)", "Adult Competitive (3.0\u20133.5)", "Adult Performance (3.5\u20134.0)", "Adult High Performance (4.0+)", "Adult Academy Package (4.0+)"]],
-    ["Camps and experiences", ["Christmas Camp: Group 4.5+ (Dec 27\u201328)", "Camp #2: Group A 3.5\u20133.9 (Feb 4\u20135)", "Camp #2: Group B 4.0\u20134.75 (Feb 4\u20135)", "Play with a Pro with Jay", "Private lessons"]]
-  ];
-  var PLANS = ["Daily (single session)", "Weekly: 3 days", "Weekly: 5 days", "Monthly: 3 days per week", "Monthly: 5 days per week", "Camp or single experience"];
-  function fillSelect(sel, ph, groups) {
-    if (!sel || sel.tagName !== "SELECT" || sel.getAttribute("data-filled")) return;
-    sel.setAttribute("data-filled", "1");
-    var h = '<option value="">' + ph + "</option>";
-    groups.forEach(function (g) {
-      h += g[0] ? '<optgroup label="' + g[0] + '">' : "";
-      g[1].forEach(function (o) { h += '<option value="' + o + '">' + o + "</option>"; });
-      h += g[0] ? "</optgroup>" : "";
-    });
-    sel.innerHTML = h;
-  }
+  var PROGS = {
+    junior: ["Future Stars|Ages 4–6", "Development|Ages 7–10", "Competitive|Ages 11–14", "Performance|Level 3.5–4.0", "High Performance|Level 4.0+", "Academy Package|Level 4.0+"],
+    adult: ["Future Stars|Beginner", "Development|Level 2.5–3.0", "Competitive|Level 3.0–3.5", "Performance|Level 3.5–4.0", "High Performance|Level 4.0+", "Academy Package|Level 4.0+"]
+  };
+  var PLANS = ["Daily|One single session", "Weekly, 3 days|One week, 3 days", "Weekly, 5 days|One week, 5 days", "Monthly, 3 days a week|A full month, 3 days each week", "Monthly, 5 days a week|A full month, 5 days each week"];
+  var DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
   function signupForm() {
     var pr = document.getElementById("program"), pl = document.getElementById("plan");
-    fillSelect(pr, "Choose your program", PROGS);
-    fillSelect(pl, "Choose your plan", [["", PLANS]]);
-    try {
-      var q = new URLSearchParams(location.search), want = q.get("program");
-      if (pr && want) [].forEach.call(pr.options, function (o) { if (o.value.toLowerCase().indexOf(want.toLowerCase()) === 0) pr.value = o.value; });
-    } catch (x) {}
+    if (!pr || !pl || pr.getAttribute("data-filled")) return;
+    pr.setAttribute("data-filled", "1");
+    var form = pr.closest("form"), msg = form && form.querySelector("textarea");
+    function opts(sel, arr) { sel.innerHTML = '<option value=""></option>' + arr.map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + "</option>"; }).join(""); }
+    function hide(sel) { var l = sel.previousElementSibling; if (l && l.tagName === "LABEL") l.style.display = "none"; sel.style.cssText = "position:absolute;opacity:0;height:1px;width:1px;pointer-events:none"; sel.tabIndex = -1; sel.removeAttribute("required"); }
+    hide(pr); hide(pl);
+    var who = "junior";
+    try { var w = new URLSearchParams(location.search).get("program"); if (w && /adult/i.test(w)) who = "adult"; } catch (x) {}
+    function cards(name, items, withSub) {
+      return items.map(function (t, i) { var p = t.split("|"); return '<label class="sx"><input type="radio" name="' + name + '" value="' + esc(p[0]) + '"><span><b>' + esc(p[0]) + "</b>" + (p[1] ? "<em>" + esc(p[1]) + "</em>" : "") + "</span></label>"; }).join("");
+    }
+    var ui = document.createElement("div");
+    ui.className = "sxw";
+    ui.innerHTML =
+      '<div class="sxg" id="sx-who"><div class="sxh">1. Who is signing up?</div><div class="sxr two">' + cards("sxwho", ["Junior player|Ages 4–14 and juniors at 4.0+", "Adult player|Adults of every level"]) + '</div></div>' +
+      '<div class="sxg" id="sx-prog"><div class="sxh">2. Choose a program</div><div class="sxr" id="sx-progs"></div></div>' +
+      '<div class="sxg" id="sx-plan"><div class="sxh">3. Choose your plan</div><div class="sxr">' + cards("sxplan", PLANS) + '</div></div>' +
+      '<div class="sxg" id="sx-days"><div class="sxh">4. Preferred days <span>(optional, Monday to Friday)</span></div><div class="sxr days">' + DAYS.map(function (d) { return '<label class="sx"><input type="checkbox" value="' + d + '"><span><b>' + d.slice(0, 3) + "</b></span></label>"; }).join("") + "</div></div>" +
+      '<div class="sxerr" id="sx-err" role="alert" hidden>Please choose a program and a plan to continue.</div>';
+    var anchor = pr.previousElementSibling && pr.previousElementSibling.tagName === "LABEL" ? pr.previousElementSibling : pr;
+    anchor.parentNode.insertBefore(ui, anchor);
+    function setProgs() {
+      ui.querySelector("#sx-progs").innerHTML = cards("sxprog", PROGS[who]);
+      pr.value = ""; opts(pr, PROGS[who].map(function (x) { return (who === "junior" ? "Junior " : "Adult ") + x.split("|")[0] + " (" + x.split("|")[1].replace("Level ", "").replace("Ages ", "ages ").toLowerCase() + ")"; }));
+    }
+    opts(pl, PLANS.map(function (x) { return x.split("|")[0]; }));
+    ui.querySelector('input[name=sxwho][value="' + (who === "junior" ? "Junior player" : "Adult player") + '"]').checked = true;
+    setProgs();
+    ui.addEventListener("change", function (ev) {
+      var t = ev.target;
+      if (t.name === "sxwho") { who = /Adult/.test(t.value) ? "adult" : "junior"; setProgs(); }
+      else if (t.name === "sxprog") { var i = PROGS[who].map(function (x) { return x.split("|")[0]; }).indexOf(t.value); pr.selectedIndex = i + 1; }
+      else if (t.name === "sxplan") { pl.value = t.value; }
+      if (pr.value && pl.value) ui.querySelector("#sx-err").hidden = true;
+    });
+    if (form) form.addEventListener("submit", function (ev) {
+      if (!pr.value || !pl.value) { ev.preventDefault(); ev.stopImmediatePropagation(); var e = ui.querySelector("#sx-err"); e.hidden = false; e.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+      if (msg) {
+        if (msg.getAttribute("data-orig") === null) msg.setAttribute("data-orig", msg.value);
+        var d = [].map.call(ui.querySelectorAll(".days input:checked"), function (c) { return c.value; });
+        msg.value = (d.length ? "Preferred days: " + d.join(", ") + ". " : "") + msg.getAttribute("data-orig");
+      }
+    }, true);
+    var st = document.createElement("style");
+    st.textContent = "#rq .sxg{margin:0 0 22px}#rq .sxh{font:600 22px Inter,sans-serif;margin:0 0 10px}#rq .sxh span{font-weight:400;font-size:18px;opacity:.75}#rq .sxr{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}#rq .sxr.two{grid-template-columns:repeat(2,1fr)}#rq .sxr.days{grid-template-columns:repeat(5,1fr)}" +
+      "#rq .sx{position:relative;display:block;cursor:pointer;margin:0}#rq .sx input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}#rq .sx span{display:block;min-height:64px;padding:14px 16px;border:2px solid #c9d1da;border-radius:14px;background:#fff;color:#0a243f;transition:.15s}#rq .sx b{display:block;font:600 20px Inter,sans-serif}#rq .sx em{display:block;font:400 17px Inter,sans-serif;font-style:normal;margin-top:2px;opacity:.8}" +
+      "#rq .sx:hover span{border-color:#0bd52b}#rq .sx input:checked+span{border-color:#0bd52b;background:#e9fbed;box-shadow:0 0 0 3px rgba(11,213,43,.3)}#rq .sx input:focus-visible+span{outline:3px solid #0a243f;outline-offset:2px}#rq .days .sx span{text-align:center;padding:14px 4px}" +
+      "#rq .sxerr{font:600 19px Inter,sans-serif;color:#b00020;margin:0 0 14px}@media(max-width:560px){#rq .sxr,#rq .sxr.two{grid-template-columns:1fr}#rq .sxr.days{grid-template-columns:repeat(5,1fr)}#rq .days .sx b{font-size:17px}}";
+    document.head.appendChild(st);
+    if (msg) { var ml = msg.previousElementSibling; if (ml && ml.tagName === "LABEL") ml.textContent = "Start week or anything else we should know (optional)"; msg.placeholder = "For example: starting the week of January 4"; }
   }
 
   function boot() {
