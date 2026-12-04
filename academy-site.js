@@ -754,7 +754,7 @@
       var map = { daily: "Daily", week: "Weekly", month: "Monthly" };
       if (pq && map[pq]) { var r = ui.querySelector('input[name=sxtype][value="' + map[pq] + '"]'); if (r) { r.checked = true; typ = map[pq]; setPlan(); } }
     } catch (x) {}
-    if (msg) { msg.rows = 2; var ml = msg.previousElementSibling; if (ml && ml.tagName === "LABEL") ml.textContent = "Start week or notes (optional)"; msg.placeholder = "Dates you would like (for example: Jan 5, 7 and 9). If you leave this blank, we will call you."; }
+    if (msg) { msg.rows = 2; var ml = msg.previousElementSibling; if (ml && ml.tagName === "LABEL") ml.textContent = "Start week or notes"; msg.placeholder = "Dates you would like (for example: Jan 5, 7 and 9). If you leave this blank, we will call you."; }
   }
 
   /* ---------- Sign up everywhere: floating button + hero button ---------- */
