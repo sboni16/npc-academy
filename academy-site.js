@@ -397,7 +397,7 @@
     if (!M) {
       M = document.createElement("div");
       M.className = "npcm";
-      M.innerHTML = '<div class="npcm-b"></div><div class="npcm-p" role="dialog" aria-modal="true" aria-label="Request info"><button class="npcm-x" aria-label="Close">&times;</button><iframe title="Request info form" src="' + FORM + '?pop=' + Date.now() + '"></iframe></div>';
+      M.innerHTML = '<div class="npcm-b"></div><div class="npcm-p" role="dialog" aria-modal="true" aria-label="Sign up"><button class="npcm-x" aria-label="Close">&times;</button><iframe title="Sign up form" src="' + FORM + '?pop=' + Date.now() + '"></iframe></div>';
       document.body.appendChild(M);
       M.querySelector(".npcm-b").onclick = closeForm;
       M.querySelector(".npcm-x").onclick = closeForm;
@@ -458,7 +458,7 @@
     }).join("");
     ["nl", "ns"].forEach(function (id) { var n = document.getElementById(id); if (n) n.innerHTML = h; });
     [].forEach.call(document.querySelectorAll(".nbk"), function (b) {
-      b.textContent = "Request info";
+      b.textContent = "Sign up";
     });
     [].forEach.call(document.querySelectorAll(".npcx .logo"), function (a) { a.setAttribute("href", HOME); });
     [].forEach.call(document.querySelectorAll('.npcx a[href="/academy-calendar"]'), function (a) { a.setAttribute("href", CAL); });
@@ -502,8 +502,7 @@
       href = CAL; label = "View";
     } else {
       sub = t12(e.t) + (e.n > 1 ? " · " + e.n + " groups" : "");
-      if (e.type === "camp" && e.n === 1) { href = "https://app.courtreserve.com/Online/Events/Details/15895/" + e.id + "?resId=" + e.id; label = "Join"; ext = true; }
-      else { href = e.type === "camp" ? "/academy-camps" : CAL; label = e.type === "camp" ? "Details" : "View"; }
+      { href = e.type === "camp" ? "/academy-camps" : CAL; label = e.type === "camp" ? "Details" : "View"; }
     }
     return '<div class="nu"><div class="d"><span>' + d.toLocaleDateString("en-US", { month: "short" }) + "</span>" + d.getDate() + "</div><div><b>" + esc(e.title) + "</b><em>" + esc(sub) + '</em></div><a class="btn sm" data-ripple' + (ext ? ' target="_blank" rel="noopener"' : "") + ' href="' + href + '">' + label + "</a></div>";
   }
@@ -565,11 +564,11 @@
 
 
   /* ---------- FAQs that match each category page ---------- */
-  var SIGN = ["How do I sign up?", "Pick a session on the calendar and tap Join or Sign up. You will finish registration securely on Court Reserve."];
+  var SIGN = ["How do I sign up?", "Tap Sign up at the top of any page, choose your program and plan, and send the form. Our team will contact you to confirm your days and finish your registration."];
   var FAQS = {
     junior: [["Who are the junior programs for?", "Players ages 4 to 18, from a first rally to elite junior training. Groups are set by age and level."], ["How big are the groups?", "One coach for every eight players, so every junior gets real coaching and real reps."], ["When do junior programs run?", "The Academy Pathway runs Monday to Friday, January 4 through April 16."], SIGN],
-    adult: [["Which level is right for me?", "Groups start with NPC Start for newer players and run through Competitive, Tournament, Advanced and Elite (3.0 to 5.0), plus NPC Pro and a Senior Pro track. Not sure? Request info and we will point you to a group."], ["When do adult programs run?", "The Academy Pathway runs Monday to Friday, January 4 through April 16."], ["Is there a program for players 50 and over?", "Yes. NPC 50+ includes beginner classes, competitive groups, tournament teams, social leagues and travel tournaments."], SIGN],
-    camp: [["How do the camps work?", "Camp #1 ran four days with 2.5 hours of coaching each day, 10 hours in total, in two groups (3.0\u20133.75 and 3.75\u20134.5) with three pros per group."], ["When is the next camp?", "See Next camps above for dates, times, groups and sign-up links."], ["How many players per coach?", "Camps are small groups with a 1:8 coach ratio and a pro on every court."], SIGN]
+    adult: [["Which level is right for me?", "Groups start with NPC Start for newer players and run through Competitive, Tournament, Advanced and Elite (3.0 to 5.0), plus NPC Pro and a Senior Pro track. Not sure? Tap Sign up and we will point you to a group."], ["When do adult programs run?", "The Academy Pathway runs Monday to Friday, January 4 through April 16."], ["Is there a program for players 50 and over?", "Yes. NPC 50+ includes beginner classes, competitive groups, tournament teams, social leagues and travel tournaments."], SIGN],
+    camp: [["How do the camps work?", "Camp #1 ran four days with 2.5 hours of coaching each day, 10 hours in total, in two groups (3.0\u20133.75 and 3.75\u20134.5) with three pros per group."], ["When is the next camp?", "See Next camps above for dates, times and groups, then tap Sign up."], ["How many players per coach?", "Camps are small groups with a 1:8 coach ratio and a pro on every court."], SIGN]
   };
   function faqs() {
     var f = document.getElementById("faqs"), Q = FAQS[CAT];
@@ -579,9 +578,58 @@
     }).join("");
   }
 
+  /* ---------- sign-up only: no direct Court Reserve links ---------- */
+  var SU = "Sign up";
+  function relabel(a) {
+    var sv = a.querySelector("svg"), cur = a.textContent.trim();
+    if (cur === SU) return;
+    a.innerHTML = SU + (sv ? " " + sv.outerHTML : "");
+  }
+  function noCR() {
+    [].forEach.call(document.querySelectorAll('.npcx a[href*="courtreserve.com"]'), function (a) {
+      if (a.closest(".it,.sr,.ev,.nu")) { a.remove(); return; }
+      if (a.classList.contains("c2")) { var sp = document.createElement("span"); sp.className = a.className; sp.setAttribute("style", a.getAttribute("style") || ""); sp.innerHTML = a.innerHTML; a.replaceWith(sp); return; }
+      a.setAttribute("href", "#request"); a.removeAttribute("target"); a.removeAttribute("rel"); relabel(a);
+    });
+    [].forEach.call(document.querySelectorAll('.npcx a[href="#request"], .npcx a[href^="mailto:academy@usopnpc.com"]'), function (a) {
+      if (/request info|book a session|^info\b|get info/i.test(a.textContent.trim())) relabel(a);
+    });
+  }
+  var noCRt;
+  function watchCR() {
+    noCR();
+    new MutationObserver(function () { clearTimeout(noCRt); noCRt = setTimeout(noCR, 60); }).observe(document.body, { childList: true, subtree: true });
+  }
+  /* ---------- Sign up form: Program and Plan dropdowns ---------- */
+  var PROGS = [
+    ["Junior programs", ["Junior Future Stars (ages 4\u20136)", "Junior Development (ages 7\u201310)", "Junior Competitive (ages 11\u201314)", "Junior Performance (3.5\u20134.0)", "Junior High Performance (4.0+)", "Junior Academy Package (4.0+)"]],
+    ["Adult programs", ["Adult Future Stars (beginner)", "Adult Development (2.5\u20133.0)", "Adult Competitive (3.0\u20133.5)", "Adult Performance (3.5\u20134.0)", "Adult High Performance (4.0+)", "Adult Academy Package (4.0+)"]]
+  ];
+  var PLANS = ["Daily (single session)", "Weekly: 3 days", "Weekly: 5 days", "Monthly: 3 days per week", "Monthly: 5 days per week"];
+  function fillSelect(sel, ph, groups) {
+    if (!sel || sel.tagName !== "SELECT" || sel.getAttribute("data-filled")) return;
+    sel.setAttribute("data-filled", "1");
+    var h = '<option value="">' + ph + "</option>";
+    groups.forEach(function (g) {
+      h += g[0] ? '<optgroup label="' + g[0] + '">' : "";
+      g[1].forEach(function (o) { h += '<option value="' + o + '">' + o + "</option>"; });
+      h += g[0] ? "</optgroup>" : "";
+    });
+    sel.innerHTML = h;
+  }
+  function signupForm() {
+    var pr = document.getElementById("program"), pl = document.getElementById("plan");
+    fillSelect(pr, "Choose your program", PROGS);
+    fillSelect(pl, "Choose your plan", [["", PLANS]]);
+    try {
+      var q = new URLSearchParams(location.search), want = q.get("program");
+      if (pr && want) [].forEach.call(pr.options, function (o) { if (o.value.toLowerCase().indexOf(want.toLowerCase()) === 0) pr.value = o.value; });
+    } catch (x) {}
+  }
+
   function boot() {
-    var ph = { phone: "(555) 555-5555", level: "For example: age 10, or 3.5 level", message: "How can we help?", name: "", email: "" };
+    var ph = { phone: "(555) 555-5555", level: "For example: Sam, age 10, or 3.5 level", message: "For example: starting the week of January 4, Monday, Wednesday and Friday", name: "", email: "" };
     Object.keys(ph).forEach(function (k) { var el = document.getElementById(k); if (el && el.closest && el.closest("form") && /request/i.test(el.closest("form").getAttribute("data-name") || el.closest("form").name || "")) el.setAttribute("placeholder", ph[k]); });
-    wvBoot(); calFix(); setTimeout(calFix, 800); solidIcons(); setTimeout(solidIcons, 300); nav(); faqs(); nextUp(); dayPhotos(); lighten(); setTimeout(dayPhotos, 1200); }
+    signupForm(); watchCR(); wvBoot(); calFix(); setTimeout(calFix, 800); solidIcons(); setTimeout(solidIcons, 300); nav(); faqs(); nextUp(); dayPhotos(); lighten(); setTimeout(dayPhotos, 1200); }
   if (document.readyState === "complete") boot(); else addEventListener("load", boot);
 })();
