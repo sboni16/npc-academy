@@ -574,7 +574,7 @@
       "<p>Choose how you want to train. Tap an option to open the sign up form, then pick your program and send it. Our team will contact you to set your days.</p>" +
       '<div class="ways"><button type="button" class="way" data-p="daily"><b>Daily</b><span>One single session</span></button><button type="button" class="way" data-p="week"><b>Weekly</b><span>One full week</span></button><button type="button" class="way" data-p="month"><b>Monthly</b><span>A full month of training</span></button></div>' +
       "<p>Weekly and monthly plans can be <b>3 days at a time</b> or <b>5 days at a time</b>.</p>" +
-      "<small>One coach for every 8 players. Programs at 4.0+ need a verified 4.0 rating. If you are not verified yet, tell us in the form and we will set up an evaluation.</small>";
+      "<small>One coach for every 8 players. Programs at 4.0+ need a verified 4.0 rating. You can get verified by taking one of our clinics or emailing your tournament results to academy@usopnpc.com.</small>";
     nx.addEventListener("click", function (ev) {
       var b = ev.target.closest && ev.target.closest("button[data-p]"); if (b) openForm(null, "plan=" + b.getAttribute("data-p"));
     });
@@ -652,23 +652,27 @@
     new MutationObserver(function () { clearTimeout(noCRt); noCRt = setTimeout(noCR, 60); }).observe(document.body, { childList: true, subtree: true });
   }
   /* ---------- Sign up form: Program and Plan dropdowns ---------- */
-  var T3 = "3 hours total: 2 hours pickleball + 1 hour fitness", V4 = " This program needs a verified 4.0 rating. If you are not verified yet, tell us in the notes and we will set up an evaluation.";
+  var V4 = "\nThis program needs a verified 4.0 rating. To get verified, take one of our clinics or email your tournament results to academy@usopnpc.com.";
+  function d3(f, p) { return "3 hours total\nFitness: " + f + "\nPickleball instruction: " + p; }
+  var HPT = "4 hours total\nFitness: 8:00 – 9:00 AM\nPickleball instruction: 9:00 – 11:00 AM\nRecovery: 11:00 AM – 12:00 PM";
+  var PKT = "6 hours total\nMorning fitness: 8:00 – 9:00 AM\nMorning pickleball instruction: 9:00 – 11:00 AM\nAfternoon pickleball instruction: 2 hours\nRecovery: 1 hour, directly after afternoon pickleball";
+  var FST = "1.5 hours total\nFitness: 30 minutes, directly before pickleball\nPickleball instruction: 1 hour", DVT = "2 hours total\nFitness: 30 minutes, directly before pickleball\nPickleball instruction: 1.5 hours";
   var PROGS = {
     junior: [
-      ["Future Stars", "Ages 4–6", "1.5 hrs", "1.5 hours total: 1 hour pickleball + 30 minutes fitness."],
-      ["Development", "Ages 7–10", "2 hrs", "2 hours total: 1.5 hours pickleball + 30 minutes fitness."],
-      ["Competitive", "Ages 11–14", "3 hrs", T3 + ". Pickleball runs 4:00 – 6:00 PM, Monday to Friday."],
-      ["Performance", "Level 3.5–4.0", "3 hrs", T3 + ". Pickleball runs 11:00 AM – 1:00 PM, Monday to Friday."],
-      ["High Performance", "Level 4.0+", "4 hrs", "4 hours total: 1 hour fitness + 2 hours pickleball + 1 hour recovery. Pickleball runs 9:00 – 11:00 AM, Monday to Friday." + V4],
-      ["Academy Package", "Level 4.0+", "6 hrs", "6 hours total. Morning: 1 hour fitness + 2 hours pickleball. Afternoon: 2 hours pickleball + 1 hour recovery. Morning pickleball starts at 9:00 AM." + V4]
+      ["Future Stars", "Ages 4–6", "1.5 hrs", FST],
+      ["Development", "Ages 7–10", "2 hrs", DVT],
+      ["Competitive", "Ages 11–14", "3 hrs", d3("3:00 – 4:00 PM", "4:00 – 6:00 PM")],
+      ["Performance", "Level 3.5–4.0", "3 hrs", d3("10:00 – 11:00 AM", "11:00 AM – 1:00 PM")],
+      ["High Performance", "Level 4.0+", "4 hrs", HPT + V4],
+      ["Academy Package", "Level 4.0+", "6 hrs", PKT + V4]
     ],
     adult: [
-      ["Future Stars", "Beginner", "1.5 hrs", "1.5 hours total: 1 hour pickleball + 30 minutes fitness."],
-      ["Development", "Level 2.5–3.0", "2 hrs", "2 hours total: 1.5 hours pickleball + 30 minutes fitness."],
-      ["Competitive", "Level 3.0–3.5", "3 hrs", T3 + ". Pickleball runs 11:00 AM – 1:00 PM, Monday to Friday."],
-      ["Performance", "Level 3.5–4.0", "3 hrs", T3 + ". Pickleball runs 11:00 AM – 1:00 PM, Monday to Friday."],
-      ["High Performance", "Level 4.0+", "4 hrs", "4 hours total: 1 hour fitness + 2 hours pickleball + 1 hour recovery. Pickleball runs 9:00 – 11:00 AM, Monday to Friday." + V4],
-      ["Academy Package", "Level 4.0+", "6 hrs", "6 hours total. Morning: 1 hour fitness + 2 hours pickleball. Afternoon: 2 hours pickleball + 1 hour recovery. Morning pickleball starts at 9:00 AM." + V4]
+      ["Future Stars", "Beginner", "1.5 hrs", FST],
+      ["Development", "Level 2.5–3.0", "2 hrs", DVT],
+      ["Competitive", "Level 3.0–3.5", "3 hrs", d3("10:00 – 11:00 AM", "11:00 AM – 1:00 PM")],
+      ["Performance", "Level 3.5–4.0", "3 hrs", d3("10:00 – 11:00 AM", "11:00 AM – 1:00 PM")],
+      ["High Performance", "Level 4.0+", "4 hrs", HPT + V4],
+      ["Academy Package", "Level 4.0+", "6 hrs", PKT + V4]
     ]
   };
   function signupForm() {
@@ -740,7 +744,7 @@
     var st = document.createElement("style");
     st.textContent = "#rq .sxg{margin:0 0 12px}#rq .sxh{font:600 19px Inter,sans-serif;margin:0 0 6px}#rq .sxr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}#rq .sxd{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:8px}#rq .sxd[hidden]{display:none}" +
       "#rq .sx{position:relative;display:block;cursor:pointer;margin:0}#rq .sx input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}#rq .sx span{display:flex;gap:8px;min-height:48px;align-items:center;padding:8px 16px;border:2px solid #c9d1da;border-radius:999px;background:#fff;color:#0a243f;transition:.15s}#rq .sx b{font:600 18px Inter,sans-serif}#rq .sx em{font:400 16px Inter,sans-serif;font-style:normal;opacity:.8}" +
-      "#rq .sx:hover span{border-color:#0bd52b}#rq .sx input:checked+span{border-color:#0bd52b;background:#e9fbed;box-shadow:0 0 0 3px rgba(11,213,43,.3)}#rq .sx input:focus-visible+span{outline:3px solid #0a243f;outline-offset:2px}#rq .tog .sx span{min-width:100px;justify-content:center}#rq .sxi{font:400 17px/1.5 Inter,sans-serif;background:#e9fbed;border:1px solid rgba(11,213,43,.5);border-radius:12px;padding:12px 14px;margin:0 0 8px}#rq .sxi[hidden]{display:none}#rq #sx-sel{width:100%;max-width:100%;min-height:52px;font:500 18px Inter,sans-serif;padding:8px 14px;border:2px solid #c9d1da;border-radius:12px;background:#fff;color:#0a243f}#rq #sx-sel:focus{border-color:#0bd52b;outline:none;box-shadow:0 0 0 3px rgba(11,213,43,.3)}" +
+      "#rq .sx:hover span{border-color:#0bd52b}#rq .sx input:checked+span{border-color:#0bd52b;background:#e9fbed;box-shadow:0 0 0 3px rgba(11,213,43,.3)}#rq .sx input:focus-visible+span{outline:3px solid #0a243f;outline-offset:2px}#rq .tog .sx span{min-width:100px;justify-content:center}#rq .sxi{white-space:pre-line;font:400 17px/1.55 Inter,sans-serif;background:#e9fbed;border:1px solid rgba(11,213,43,.5);border-radius:12px;padding:12px 14px;margin:0 0 8px}#rq .sxi[hidden]{display:none}#rq #sx-sel{width:100%;max-width:100%;min-height:52px;font:500 18px Inter,sans-serif;padding:8px 14px;border:2px solid #c9d1da;border-radius:12px;background:#fff;color:#0a243f}#rq #sx-sel:focus{border-color:#0bd52b;outline:none;box-shadow:0 0 0 3px rgba(11,213,43,.3)}" +
       "#rq .sxerr{font:600 18px Inter,sans-serif;color:#b00020;margin:0 0 10px}";
     st.textContent += "#rq .w-form-done{text-align:center!important;font-size:20px!important;line-height:1.5;padding:32px 22px!important;margin:30px auto 0!important;max-width:460px}#rq .w-form-done div{text-align:center!important}#rq .w-form-fail{text-align:center!important}#rq{max-width:640px!important;padding:56px 24px 28px!important}#rq h1{font-size:32px!important}#rq p{font-size:17px!important;margin:12px 0 18px!important}#rq label.sx{display:block;margin:0!important;font-size:inherit;letter-spacing:0;text-transform:none;font-weight:inherit}#rq form>label:not(.sx){font-size:15px!important;margin:20px 0 8px!important}#rq .w-input{height:52px!important;font-size:17px!important}#rq textarea.w-input{height:96px!important}#rq .sxg{margin:0 0 6px!important}#rq .sxh{font-size:20px!important;margin:18px 0 10px!important}#rq .w-button{width:100%;margin-top:26px!important;height:56px!important;font-size:16px!important}#rq .sxr{gap:10px!important}#rq .sxr.tog{margin-bottom:12px!important}@media(max-width:560px){#rq{padding:56px 18px 24px!important}#rq h1{font-size:28px!important}#rq .sx span{padding:8px 14px}}";
     document.head.appendChild(st);
