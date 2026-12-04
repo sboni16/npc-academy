@@ -22,6 +22,8 @@
     "@media(min-width:1400px){.npcx .nextup{max-width:520px;padding:30px}.npcx .nextup small{font-size:14px}.npcx .nu{gap:16px;padding:16px 0}.npcx .nu .d{font-size:28px;min-width:56px}.npcx .nu .d span{font-size:12px}.npcx .nu b{font-size:19px}.npcx .nu em{font-size:16px}.npcx .nu .btn.sm{font-size:16px;padding:11px 22px}}" +
     "@media(min-width:1900px){.npcx .nextup{max-width:620px}.npcx .nu b{font-size:22px}.npcx .nu em{font-size:18px}.npcx .nu .d{font-size:32px}}" +
     ".npcx #tabs.hx{display:none}" +
+    "html[style*=\"overflow: hidden\"] #npc-fab{display:none}#npc-fab{position:fixed;left:18px;bottom:18px;z-index:9990;display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 30px;border-radius:999px;background:#0bd52b;color:#0a243f;font:700 19px Inter,system-ui,sans-serif;letter-spacing:.02em;text-decoration:none;box-shadow:0 6px 20px rgba(10,36,63,.35);border:2px solid #fff;transition:transform .2s,background .2s}#npc-fab:hover,#npc-fab:focus-visible{transform:scale(1.05);background:#fff}" +
+    "@media(max-width:560px){#npc-fab{left:12px;bottom:12px;min-height:54px;padding:0 24px}}" +
     ".npcm{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px}" +
     ".npcm.on{display:flex}" +
     ".npcm-b{position:absolute;inset:0;background:rgba(10,36,63,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}" +
@@ -131,7 +133,7 @@
     var w = D2(k).getDay(), out = [];
     if (k >= "2027-01-04" && k <= "2027-04-16" && w > 0 && w < 6 && (f == "all" || f == "pathway")) out.push('<div class="it"><i style="--c:var(--pathway)"></i><span><b>Academy Pathway</b> · Mon–Fri training, all levels</span></div>');
     (window.__raw || []).filter(function (r) { return r[0] == k && (f == "all" || r[3] == f); }).forEach(function (r) {
-      out.push('<div class="it"><i style="--c:var(--' + r[3] + ',var(--ink))"></i><span><b>' + esc3(r[4]) + "</b> · " + t12(r[1]) + " – " + t12(r[2]) + '</span><a class="btn sm" target="_blank" rel="noopener" href="' + regUrl2(r[7]) + '">Sign up</a></div>');
+      out.push('<div class="it"><i style="--c:var(--' + r[3] + ',var(--ink))"></i><span><b>' + esc3(r[4]) + "</b> · " + t12(r[1]) + " – " + t12(r[2]) + '</span><a class="btn sm' + (r[3] === "camp" ? " crok" : "") + '" target="_blank" rel="noopener" href="' + regUrl2(r[7]) + '">' + (r[3] === "camp" ? "Register" : "Sign up") + '</a></div>');
     });
     return out.join("");
   }
@@ -365,7 +367,7 @@
         if (inS(dk) && (f == "all" || f == "pathway")) h += '<div class="sg"><h4><i style="--c:var(--pathway)"></i>Academy Pathway</h4><div class="sr"><span class="tm">Mon–Fri</span><b>Training for all levels</b></div></div>';
         order.forEach(function (t) {
           h += '<div class="sg"><h4><i style="--c:var(--' + t + ',var(--ink))"></i>' + (GN[t] || "Sessions") + "</h4>" + groups[t].map(function (r) {
-            return '<div class="sr"><span class="tm">' + t12(r[1]) + '</span><b>' + esc2(cleanT(r[4])) + '</b><a class="btn sm" target="_blank" rel="noopener" href="' + regUrl2(r[7]) + '">Sign up</a></div>';
+            return '<div class="sr"><span class="tm">' + t12(r[1]) + '</span><b>' + esc2(cleanT(r[4])) + '</b><a class="btn sm' + (r[3] === "camp" ? " crok" : "") + '" target="_blank" rel="noopener" href="' + regUrl2(r[7]) + '">' + (r[3] === "camp" ? "Register" : "Sign up") + '</a></div>';
           }).join("") + "</div>";
         });
         if (!order.length && !(inS(dk) && (f == "all" || f == "pathway"))) h += '<p class="wkq">Nothing scheduled this day.</p>';
@@ -511,9 +513,9 @@
       href = CAL; label = "View";
     } else {
       sub = t12(e.t) + (e.n > 1 ? " · " + e.n + " groups" : "");
-      { href = e.type === "camp" ? "#request" : CAL; label = e.type === "camp" ? "Sign up" : "View"; }
+      { href = e.type === "camp" ? regUrl2(e.n > 1 ? "" : e.id) : CAL; label = e.type === "camp" ? "Register" : "View"; ext = e.type === "camp"; }
     }
-    return '<div class="nu"><div class="d"><span>' + d.toLocaleDateString("en-US", { month: "short" }) + "</span>" + d.getDate() + "</div><div><b>" + esc(e.title) + "</b><em>" + esc(sub) + '</em></div><a class="btn sm" data-ripple' + (ext ? ' target="_blank" rel="noopener"' : "") + ' href="' + href + '">' + label + "</a></div>";
+    return '<div class="nu"><div class="d"><span>' + d.toLocaleDateString("en-US", { month: "short" }) + "</span>" + d.getDate() + "</div><div><b>" + esc(e.title) + "</b><em>" + esc(sub) + '</em></div><a class="btn sm' + (ext ? " crok" : "") + '" data-ripple' + (ext ? ' target="_blank" rel="noopener"' : "") + ' href="' + href + '">' + label + "</a></div>";
   }
 
   var raf, obs, onResize;
@@ -601,7 +603,7 @@
   var FAQS = {
     junior: [["Who are the junior programs for?", "Players ages 4 to 18, from a first rally to elite junior training. Groups are set by age and level."], ["How big are the groups?", "One coach for every eight players, so every junior gets real coaching and real reps."], ["When do junior programs run?", "The Academy Pathway runs Monday to Friday, January 4 through April 16."], SIGN],
     adult: [["Which level is right for me?", "Groups start with NPC Start for newer players and run through Competitive, Tournament, Advanced and Elite (3.0 to 5.0), plus NPC Pro and a Senior Pro track. Not sure? Tap Sign up and we will point you to a group."], ["When do adult programs run?", "The Academy Pathway runs Monday to Friday, January 4 through April 16."], ["Is there a program for players 50 and over?", "Yes. NPC 50+ includes beginner classes, competitive groups, tournament teams, social leagues and travel tournaments."], SIGN],
-    camp: [["How do the camps work?", "Camp #1 ran four days with 2.5 hours of coaching each day, 10 hours in total, in two groups (3.0\u20133.75 and 3.75\u20134.5) with three pros per group."], ["When is the next camp?", "See Next camps above for dates, times and groups, then tap Sign up."], ["How many players per coach?", "Camps are small groups with a 1:8 coach ratio and a pro on every court."], SIGN]
+    camp: [["How do the camps work?", "Camp #1 ran four days with 2.5 hours of coaching each day, 10 hours in total, in two groups (3.0\u20133.75 and 3.75\u20134.5) with three pros per group."], ["When is the next camp?", "See Next camps above for dates, times and groups, then tap Register to finish on Court Reserve."], ["How many players per coach?", "Camps are small groups with a 1:8 coach ratio and a pro on every court."], SIGN]
   };
   function faqs() {
     var f = document.getElementById("faqs"), Q = FAQS[CAT];
@@ -620,10 +622,12 @@
   }
   function noCR() {
     [].forEach.call(document.querySelectorAll('.npcx a[href*="courtreserve.com"]'), function (a) {
+      if (a.classList.contains("crok")) return;
       if (a.closest(".it,.sr,.ev,.nu")) { a.remove(); return; }
       if (a.classList.contains("c2")) { var sp = document.createElement("span"); sp.className = a.className; sp.setAttribute("style", a.getAttribute("style") || ""); sp.innerHTML = a.innerHTML; a.replaceWith(sp); return; }
       a.setAttribute("href", "#request"); a.removeAttribute("target"); a.removeAttribute("rel"); relabel(a);
     });
+    if (CAT === "camp") campLinks();
     var cal = document.getElementById("calendar");
     if (cal) {
       var ld = cal.querySelector(".lead"); if (ld && /court reserve/i.test(ld.textContent)) ld.textContent = "Tap any day to see what is on court. When you are ready, tap Sign up at the top of the page.";
@@ -633,6 +637,20 @@
     }
     [].forEach.call(document.querySelectorAll('.npcx a[href="#request"], .npcx a[href^="mailto:academy@usopnpc.com"]'), function (a) {
       if (/request info|book a session|^info\b|get info/i.test(a.textContent.trim())) relabel(a);
+    });
+  }
+  var CAMPID = [[/christmas/i, 64806754], [/group a/i, 64771895], [/group b/i, 64771970]];
+  function campLinks() {
+    [].forEach.call(document.querySelectorAll(".npcx .glass.coach a, .npcx .coach a.btn"), function (a) {
+      if (a.classList.contains("crok") && a.getAttribute("href") && a.getAttribute("href").indexOf("courtreserve") > -1) return;
+      var card = a.closest(".coach"), tx = card ? card.textContent : "", id = 0;
+      CAMPID.forEach(function (c) { if (!id && c[0].test(tx)) id = c[1]; });
+      if (!id) return;
+      a.setAttribute("href", regUrl2(id)); a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); a.classList.add("crok");
+      var sv = a.querySelector("svg"); a.innerHTML = "Register on Court Reserve" + (sv ? " " + sv.outerHTML : "");
+    });
+    [].forEach.call(document.querySelectorAll('.npcx .final a.btn[href="#request"], .npcx .wrap.rv > a.btn[href="#request"]'), function (a) {
+      a.setAttribute("href", "#next-camps"); var sv = a.querySelector("svg"); a.innerHTML = "Choose a camp" + (sv ? " " + sv.outerHTML : "");
     });
   }
   var noCRt;
@@ -721,9 +739,20 @@
     if (msg) { msg.rows = 2; var ml = msg.previousElementSibling; if (ml && ml.tagName === "LABEL") ml.textContent = "Start week or notes (optional)"; msg.placeholder = "Dates you would like (for example: Jan 5, 7 and 9). If you leave this blank, we will call you."; }
   }
 
+  /* ---------- Sign up everywhere: floating button + hero button ---------- */
+  function everywhere() {
+    if (window.self !== window.top || /academy-request-info/.test(PATH) || !document.querySelector(".npcx")) return;
+    var h = document.querySelector(".npcx .hero .cta");
+    if (h && !h.querySelector('a[href="#request"]')) h.insertAdjacentHTML("beforeend", '<a class="btn" data-ripple href="#request">Sign up</a>');
+    if (!document.getElementById("npc-fab")) {
+      var f = document.createElement("a");
+      f.id = "npc-fab"; f.href = "#request"; f.textContent = "Sign up"; f.setAttribute("aria-label", "Sign up for the Academy");
+      document.body.appendChild(f);
+    }
+  }
   function boot() {
     var ph = { phone: "(555) 555-5555", level: "For example: Sam, age 10, or 3.5 level", message: "For example: starting the week of January 4, Monday, Wednesday and Friday", name: "", email: "" };
     Object.keys(ph).forEach(function (k) { var el = document.getElementById(k); if (el && el.closest && el.closest("form") && /request/i.test(el.closest("form").getAttribute("data-name") || el.closest("form").name || "")) el.setAttribute("placeholder", ph[k]); });
-    signupForm(); watchCR(); wvBoot(); calFix(); setTimeout(calFix, 800); solidIcons(); setTimeout(solidIcons, 300); nav(); faqs(); nextUp(); dayPhotos(); lighten(); setTimeout(dayPhotos, 1200); }
+    signupForm(); watchCR(); everywhere(); wvBoot(); calFix(); setTimeout(calFix, 800); solidIcons(); setTimeout(solidIcons, 300); nav(); faqs(); nextUp(); dayPhotos(); lighten(); setTimeout(dayPhotos, 1200); }
   if (document.readyState === "complete") boot(); else addEventListener("load", boot);
 })();
