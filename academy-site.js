@@ -12,7 +12,7 @@
   var css = document.createElement("style");
   css.textContent =
     ".npcx .hs{max-width:520px;padding:20px;text-align:left}.npcx .hs h3{font-family:Oswald,sans-serif;font-size:26px;text-transform:uppercase;letter-spacing:.02em;margin:0 0 8px;color:#fff}.npcx .hs p{font-size:17px;line-height:1.4;margin:0 0 10px;color:#fff}" +
-    ".npcx .hs .ways{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}.npcx .hs .way{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:10px}.npcx .hs .way b{display:block;font-family:Oswald,sans-serif;font-size:21px;text-transform:uppercase;color:#0bd52b}.npcx .hs .way span{font-size:16px;line-height:1.4;color:#fff}" +
+    ".npcx .hs .ways{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}.npcx .hs button.way{font:inherit;text-align:left;cursor:pointer;transition:transform .2s,background .2s,border-color .2s}.npcx .hs button.way:hover,.npcx .hs button.way:focus-visible{background:rgba(11,213,43,.28);border-color:#0bd52b;transform:translateY(-2px)}.npcx .hs .way{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:10px}.npcx .hs .way b{display:block;font-family:Oswald,sans-serif;font-size:21px;text-transform:uppercase;color:#0bd52b}.npcx .hs .way span{font-size:16px;line-height:1.4;color:#fff}" +
     ".npcx .hs .tg{display:flex;gap:8px;margin:0 0 10px}.npcx .hs .tg button{font:600 17px Inter,sans-serif;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;cursor:pointer}.npcx .hs .tg button[aria-pressed=true]{background:#0bd52b;border-color:#0bd52b;color:#0a243f}" +
     ".npcx .hs .pl{max-height:150px;overflow-y:auto;padding-right:6px}.npcx .hs .pr{padding:8px 0;border-top:1px solid rgba(255,255,255,.25);font-size:16px;line-height:1.4;color:#fff}.npcx .hs .pr b{font-size:17px}.npcx .hs .pr em{display:block;font-style:normal;opacity:.9}.npcx .hs small{display:block;font-size:15px;line-height:1.5;color:#fff;margin-top:10px}" +
     "@media(max-width:640px){.npcx .hs{padding:16px}.npcx .hs .ways{grid-template-columns:1fr}.npcx .hs h3{font-size:26px}}" +
@@ -27,7 +27,7 @@
     ".npcm{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px}" +
     ".npcm.on{display:flex}" +
     ".npcm-b{position:absolute;inset:0;background:rgba(10,36,63,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}" +
-    ".npcm-p{position:relative;width:min(560px,100%);height:min(740px,92vh);border-radius:24px;overflow:hidden;background:#fff;padding:18px 0;box-sizing:border-box;box-shadow:0 30px 80px rgba(10,36,63,.45)}" +
+    ".npcm-p{position:relative;width:min(660px,100%);height:min(840px,94vh);border-radius:24px;overflow:hidden;background:#fff;padding:18px 0;box-sizing:border-box;box-shadow:0 30px 80px rgba(10,36,63,.45)}" +
     ".npcm-p iframe{width:100%;height:100%;border:0;display:block;background:#fff}" +
     ".npcm-x{position:absolute;top:10px;right:26px;z-index:3;width:44px;height:44px;padding:0;border-radius:50%;border:2px solid #0a243f;background:#fff;color:#0a243f;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(10,36,63,.25);font-size:0;line-height:0}.npcm-x:before,.npcm-x:after{content:\"\";position:absolute;left:50%;top:50%;width:18px;height:2.5px;margin:-1.25px 0 0 -9px;background:#0a243f;border-radius:2px;transform:rotate(45deg)}.npcm-x:after{transform:rotate(-45deg)}" +
     ".npcm-x:hover{background:#0bd52b;border-color:#0bd52b}";
@@ -564,26 +564,18 @@
     obs.observe(nx, { childList: true });
   }
 
-  var HJ = [["Future Stars","Ages 4–6","1.5 hours: 1 hour pickleball + 30 min fitness"],["Development","Ages 7–10","2 hours: 1.5 hours pickleball + 30 min fitness"],["Competitive","Ages 11–14","3 hours: 2 hours pickleball + 1 hour fitness"],["Performance","Level 3.5–4.0","3 hours: 2 hours pickleball + 1 hour fitness"],["High Performance","Level 4.0+","4 hours: 1 hour fitness + 2 hours pickleball + 1 hour recovery"],["Academy Package","Level 4.0+","6 hours: morning fitness and pickleball, afternoon pickleball and recovery"]];
-  var HA = [["Future Stars","Beginner","1.5 hours: 1 hour pickleball + 30 min fitness"],["Development","Level 2.5–3.0","2 hours: 1.5 hours pickleball + 30 min fitness"],["Competitive","Level 3.0–3.5","3 hours: 2 hours pickleball + 1 hour fitness"],["Performance","Level 3.5–4.0","3 hours: 2 hours pickleball + 1 hour fitness"],["High Performance","Level 4.0+","4 hours: 1 hour fitness + 2 hours pickleball + 1 hour recovery"],["Academy Package","Level 4.0+","6 hours: morning fitness and pickleball, afternoon pickleball and recovery"]];
   function howToSign() {
     var nx = document.getElementById("nextup");
     if (!nx) return false;
     nx.className = "glass hs rv in";
     nx.removeAttribute("aria-live");
-    var both = CAT === "home";
-    function list(a) { return a.map(function (r) { return '<div class="pr"><b>' + esc(r[0]) + " · " + esc(r[1]) + "</b><em>" + esc(r[2]) + "</em></div>"; }).join(""); }
     nx.innerHTML = "<h3>How to sign up</h3>" +
-      "<p>Tap <b>Sign up</b> at the top of the page, choose your program and plan, and send the form. Our team will contact you to set your days.</p>" +
-      '<div class="ways"><div class="way"><b>Daily</b><span>One single session.</span></div><div class="way"><b>Weekly</b><span>One full week.</span></div><div class="way"><b>Monthly</b><span>A full month of training.</span></div></div>' +
+      "<p>Choose how you want to train. Tap an option to open the sign up form, then pick your program and send it. Our team will contact you to set your days.</p>" +
+      '<div class="ways"><button type="button" class="way" data-p="daily"><b>Daily</b><span>One single session</span></button><button type="button" class="way" data-p="week"><b>Weekly</b><span>One full week</span></button><button type="button" class="way" data-p="month"><b>Monthly</b><span>A full month of training</span></button></div>' +
       "<p>Weekly and monthly plans can be <b>3 days at a time</b> or <b>5 days at a time</b>.</p>" +
-      (both ? '<div class="tg"><button type="button" data-g="j" aria-pressed="true">Junior</button><button type="button" data-g="a" aria-pressed="false">Adult</button></div>' : "") +
-      '<div class="pl">' + list(CAT === "adult" ? HA : HJ) + "</div>" +
       "<small>One coach for every 8 players. Programs at 4.0+ need a verified 4.0 rating. If you are not verified yet, tell us in the form and we will set up an evaluation.</small>";
-    if (both) nx.addEventListener("click", function (ev) {
-      var b = ev.target.closest && ev.target.closest("button[data-g]"); if (!b) return;
-      [].forEach.call(nx.querySelectorAll(".tg button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-      nx.querySelector(".pl").innerHTML = list(b.getAttribute("data-g") === "a" ? HA : HJ);
+    nx.addEventListener("click", function (ev) {
+      var b = ev.target.closest && ev.target.closest("button[data-p]"); if (b) openForm(null, "plan=" + b.getAttribute("data-p"));
     });
     return true;
   }
@@ -659,9 +651,24 @@
     new MutationObserver(function () { clearTimeout(noCRt); noCRt = setTimeout(noCR, 60); }).observe(document.body, { childList: true, subtree: true });
   }
   /* ---------- Sign up form: Program and Plan dropdowns ---------- */
+  var T3 = "3 hours total: 2 hours pickleball + 1 hour fitness", V4 = " This program needs a verified 4.0 rating. If you are not verified yet, tell us in the notes and we will set up an evaluation.";
   var PROGS = {
-    junior: ["Future Stars|4–6", "Development|7–10", "Competitive|11–14", "Performance|3.5–4.0", "High Performance|4.0+", "Academy Package|4.0+"],
-    adult: ["Future Stars|Beginner", "Development|2.5–3.0", "Competitive|3.0–3.5", "Performance|3.5–4.0", "High Performance|4.0+", "Academy Package|4.0+"]
+    junior: [
+      ["Future Stars", "Ages 4–6", "1.5 hrs", "1.5 hours total: 1 hour pickleball + 30 minutes fitness."],
+      ["Development", "Ages 7–10", "2 hrs", "2 hours total: 1.5 hours pickleball + 30 minutes fitness."],
+      ["Competitive", "Ages 11–14", "3 hrs", T3 + ". Pickleball runs 4:00 – 6:00 PM, Monday to Friday."],
+      ["Performance", "Level 3.5–4.0", "3 hrs", T3 + ". Pickleball runs 11:00 AM – 1:00 PM, Monday to Friday."],
+      ["High Performance", "Level 4.0+", "4 hrs", "4 hours total: 1 hour fitness + 2 hours pickleball + 1 hour recovery. Pickleball runs 9:00 – 11:00 AM, Monday to Friday." + V4],
+      ["Academy Package", "Level 4.0+", "6 hrs", "6 hours total. Morning: 1 hour fitness + 2 hours pickleball. Afternoon: 2 hours pickleball + 1 hour recovery. Morning pickleball starts at 9:00 AM." + V4]
+    ],
+    adult: [
+      ["Future Stars", "Beginner", "1.5 hrs", "1.5 hours total: 1 hour pickleball + 30 minutes fitness."],
+      ["Development", "Level 2.5–3.0", "2 hrs", "2 hours total: 1.5 hours pickleball + 30 minutes fitness."],
+      ["Competitive", "Level 3.0–3.5", "3 hrs", T3 + ". Pickleball runs 11:00 AM – 1:00 PM, Monday to Friday."],
+      ["Performance", "Level 3.5–4.0", "3 hrs", T3 + ". Pickleball runs 11:00 AM – 1:00 PM, Monday to Friday."],
+      ["High Performance", "Level 4.0+", "4 hrs", "4 hours total: 1 hour fitness + 2 hours pickleball + 1 hour recovery. Pickleball runs 9:00 – 11:00 AM, Monday to Friday." + V4],
+      ["Academy Package", "Level 4.0+", "6 hrs", "6 hours total. Morning: 1 hour fitness + 2 hours pickleball. Afternoon: 2 hours pickleball + 1 hour recovery. Morning pickleball starts at 9:00 AM." + V4]
+    ]
   };
   function signupForm() {
     var pr = document.getElementById("program"), pl = document.getElementById("plan");
@@ -694,15 +701,17 @@
     var ui = document.createElement("div");
     ui.className = "sxw";
     ui.innerHTML =
-      '<div class="sxg"><div class="sxh">1. Choose a program</div><div class="sxr"><div class="sxr tog">' + cards("sxwho", ["Junior", "Adult"]) + '</div></div><div class="sxr"><select id="sx-sel" aria-label="Program"></select></div></div>' +
+      '<div class="sxg"><div class="sxh">1. Choose a program</div><div class="sxr"><div class="sxr tog">' + cards("sxwho", ["Junior", "Adult"]) + '</div></div><div class="sxr"><select id="sx-sel" aria-label="Program"></select></div><div class="sxi" id="sx-info" hidden></div></div>' +
       '<div class="sxg"><div class="sxh">2. Choose a plan</div><div class="sxr">' + cards("sxtype", ["Daily", "Weekly", "Monthly"]) + '<span class="sxd" id="sx-dd" hidden>' + cards("sxdays", ["3 days", "5 days"]) + "</span></div></div>" +
       '<div class="sxerr" id="sx-err" role="alert" hidden></div>';
     var anchor = pr.previousElementSibling && pr.previousElementSibling.tagName === "LABEL" ? pr.previousElementSibling : pr;
     anchor.parentNode.insertBefore(ui, anchor);
+    function pname(x) { return (who === "junior" ? "Junior " : "Adult ") + x[0] + " (" + x[1].replace("Ages ", "ages ").replace("Level ", "") + ")"; }
     function setProgs() {
-      var names = PROGS[who].map(function (x) { return (who === "junior" ? "Junior " : "Adult ") + x.split("|")[0] + " (" + x.split("|")[1] + ")"; });
-      opts(pr, names); pr.value = "";
-      ui.querySelector("#sx-sel").innerHTML = '<option value="">Choose a program</option>' + names.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + "</option>"; }).join("");
+      var L = PROGS[who];
+      opts(pr, L.map(pname)); pr.value = "";
+      ui.querySelector("#sx-sel").innerHTML = '<option value="">Choose a program</option>' + L.map(function (x) { return '<option value="' + esc(pname(x)) + '">' + esc(x[0] + " · " + x[1] + " · " + x[2]) + "</option>"; }).join("");
+      var inf = ui.querySelector("#sx-info"); inf.hidden = true; inf.textContent = "";
     }
     function setPlan() {
       var dd = ui.querySelector("#sx-dd"); dd.hidden = !typ || typ === "Daily";
@@ -714,7 +723,7 @@
     ui.addEventListener("change", function (ev) {
       var t = ev.target;
       if (t.name === "sxwho") { who = /Adult/.test(t.value) ? "adult" : "junior"; setProgs(); }
-      else if (t.id === "sx-sel") { pr.value = t.value; }
+      else if (t.id === "sx-sel") { pr.value = t.value; var inf = ui.querySelector("#sx-info"), hit = PROGS[who].filter(function (x) { return pname(x) === t.value; })[0]; inf.textContent = hit ? hit[3] : ""; inf.hidden = !hit; }
       else if (t.name === "sxtype") { typ = t.value; setPlan(); }
       else if (t.name === "sxdays") { dys = t.value; setPlan(); }
       if (pr.value && pl.value) ui.querySelector("#sx-err").hidden = true;
@@ -730,9 +739,9 @@
     var st = document.createElement("style");
     st.textContent = "#rq .sxg{margin:0 0 12px}#rq .sxh{font:600 19px Inter,sans-serif;margin:0 0 6px}#rq .sxr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}#rq .sxd{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:8px}#rq .sxd[hidden]{display:none}" +
       "#rq .sx{position:relative;display:block;cursor:pointer;margin:0}#rq .sx input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}#rq .sx span{display:flex;gap:8px;min-height:48px;align-items:center;padding:8px 16px;border:2px solid #c9d1da;border-radius:999px;background:#fff;color:#0a243f;transition:.15s}#rq .sx b{font:600 18px Inter,sans-serif}#rq .sx em{font:400 16px Inter,sans-serif;font-style:normal;opacity:.8}" +
-      "#rq .sx:hover span{border-color:#0bd52b}#rq .sx input:checked+span{border-color:#0bd52b;background:#e9fbed;box-shadow:0 0 0 3px rgba(11,213,43,.3)}#rq .sx input:focus-visible+span{outline:3px solid #0a243f;outline-offset:2px}#rq .tog .sx span{min-width:100px;justify-content:center}#rq #sx-sel{width:100%;max-width:420px;min-height:52px;font:500 18px Inter,sans-serif;padding:8px 14px;border:2px solid #c9d1da;border-radius:12px;background:#fff;color:#0a243f}#rq #sx-sel:focus{border-color:#0bd52b;outline:none;box-shadow:0 0 0 3px rgba(11,213,43,.3)}" +
+      "#rq .sx:hover span{border-color:#0bd52b}#rq .sx input:checked+span{border-color:#0bd52b;background:#e9fbed;box-shadow:0 0 0 3px rgba(11,213,43,.3)}#rq .sx input:focus-visible+span{outline:3px solid #0a243f;outline-offset:2px}#rq .tog .sx span{min-width:100px;justify-content:center}#rq .sxi{font:400 17px/1.5 Inter,sans-serif;background:#e9fbed;border:1px solid rgba(11,213,43,.5);border-radius:12px;padding:12px 14px;margin:0 0 8px}#rq .sxi[hidden]{display:none}#rq #sx-sel{width:100%;max-width:100%;min-height:52px;font:500 18px Inter,sans-serif;padding:8px 14px;border:2px solid #c9d1da;border-radius:12px;background:#fff;color:#0a243f}#rq #sx-sel:focus{border-color:#0bd52b;outline:none;box-shadow:0 0 0 3px rgba(11,213,43,.3)}" +
       "#rq .sxerr{font:600 18px Inter,sans-serif;color:#b00020;margin:0 0 10px}";
-    st.textContent += "#rq .w-form-done{text-align:center!important;font-size:20px!important;line-height:1.5;padding:32px 22px!important;margin:30px auto 0!important;max-width:460px}#rq .w-form-done div{text-align:center!important}#rq .w-form-fail{text-align:center!important}#rq{padding:56px 24px 28px!important}#rq h1{font-size:32px!important}#rq p{font-size:17px!important;margin:12px 0 18px!important}#rq label.sx{display:block;margin:0!important;font-size:inherit;letter-spacing:0;text-transform:none;font-weight:inherit}#rq form>label:not(.sx){font-size:15px!important;margin:20px 0 8px!important}#rq .w-input{height:52px!important;font-size:17px!important}#rq textarea.w-input{height:96px!important}#rq .sxg{margin:0 0 6px!important}#rq .sxh{font-size:20px!important;margin:18px 0 10px!important}#rq .w-button{width:100%;margin-top:26px!important;height:56px!important;font-size:16px!important}#rq .sxr{gap:10px!important}#rq .sxr.tog{margin-bottom:12px!important}@media(max-width:560px){#rq{padding:56px 18px 24px!important}#rq h1{font-size:28px!important}#rq .sx span{padding:8px 14px}}";
+    st.textContent += "#rq .w-form-done{text-align:center!important;font-size:20px!important;line-height:1.5;padding:32px 22px!important;margin:30px auto 0!important;max-width:460px}#rq .w-form-done div{text-align:center!important}#rq .w-form-fail{text-align:center!important}#rq{max-width:640px!important;padding:56px 24px 28px!important}#rq h1{font-size:32px!important}#rq p{font-size:17px!important;margin:12px 0 18px!important}#rq label.sx{display:block;margin:0!important;font-size:inherit;letter-spacing:0;text-transform:none;font-weight:inherit}#rq form>label:not(.sx){font-size:15px!important;margin:20px 0 8px!important}#rq .w-input{height:52px!important;font-size:17px!important}#rq textarea.w-input{height:96px!important}#rq .sxg{margin:0 0 6px!important}#rq .sxh{font-size:20px!important;margin:18px 0 10px!important}#rq .w-button{width:100%;margin-top:26px!important;height:56px!important;font-size:16px!important}#rq .sxr{gap:10px!important}#rq .sxr.tog{margin-bottom:12px!important}@media(max-width:560px){#rq{padding:56px 18px 24px!important}#rq h1{font-size:28px!important}#rq .sx span{padding:8px 14px}}";
     document.head.appendChild(st);
     try {
       var qp = new URLSearchParams(location.search), wk = qp.get("week"), pq = qp.get("plan");
