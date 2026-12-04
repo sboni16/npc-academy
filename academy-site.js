@@ -11,6 +11,11 @@
   /* ---------- styles ---------- */
   var css = document.createElement("style");
   css.textContent =
+    ".npcx .hs{max-width:620px;padding:28px;text-align:left}.npcx .hs h3{font-family:Oswald,sans-serif;font-size:30px;text-transform:uppercase;letter-spacing:.02em;margin:0 0 8px;color:#fff}.npcx .hs p{font-size:18px;line-height:1.5;margin:0 0 14px;color:#fff}" +
+    ".npcx .hs .ways{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}.npcx .hs .way{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:14px}.npcx .hs .way b{display:block;font-family:Oswald,sans-serif;font-size:24px;text-transform:uppercase;color:#0bd52b}.npcx .hs .way span{font-size:17px;line-height:1.4;color:#fff}" +
+    ".npcx .hs .tg{display:flex;gap:8px;margin:0 0 10px}.npcx .hs .tg button{font:600 18px Inter,sans-serif;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.12);color:#fff;cursor:pointer}.npcx .hs .tg button[aria-pressed=true]{background:#0bd52b;border-color:#0bd52b;color:#0a243f}" +
+    ".npcx .hs .pl{max-height:300px;overflow-y:auto;padding-right:6px}.npcx .hs .pr{padding:10px 0;border-top:1px solid rgba(255,255,255,.25);font-size:17px;line-height:1.4;color:#fff}.npcx .hs .pr b{font-size:19px}.npcx .hs .pr em{display:block;font-style:normal;opacity:.9}.npcx .hs small{display:block;font-size:16px;line-height:1.5;color:#fff;margin-top:10px}" +
+    "@media(max-width:640px){.npcx .hs{padding:20px}.npcx .hs .ways{grid-template-columns:1fr}.npcx .hs h3{font-size:26px}}" +
     ".npcx .nxw{overflow-y:auto;overflow-x:hidden;position:relative;padding-right:8px;scrollbar-width:auto;scrollbar-color:rgba(255,255,255,.85) rgba(255,255,255,.22)}" +
     ".npcx .nxw::-webkit-scrollbar{width:12px}.npcx .nxw::-webkit-scrollbar-track{background:rgba(255,255,255,.22);border-radius:8px}.npcx .nxw::-webkit-scrollbar-thumb{background:rgba(255,255,255,.85);border-radius:8px;border:2px solid rgba(10,36,63,.25)}" +
     "@media(min-width:1400px){.npcx .nextup{max-width:520px;padding:30px}.npcx .nextup small{font-size:14px}.npcx .nu{gap:16px;padding:16px 0}.npcx .nu .d{font-size:28px;min-width:56px}.npcx .nu .d span{font-size:12px}.npcx .nu b{font-size:19px}.npcx .nu em{font-size:16px}.npcx .nu .btn.sm{font-size:16px;padding:11px 22px}}" +
@@ -502,7 +507,7 @@
       href = CAL; label = "View";
     } else {
       sub = t12(e.t) + (e.n > 1 ? " · " + e.n + " groups" : "");
-      { href = e.type === "camp" ? "/academy-camps" : CAL; label = e.type === "camp" ? "Details" : "View"; }
+      { href = e.type === "camp" ? "#request" : CAL; label = e.type === "camp" ? "Sign up" : "View"; }
     }
     return '<div class="nu"><div class="d"><span>' + d.toLocaleDateString("en-US", { month: "short" }) + "</span>" + d.getDate() + "</div><div><b>" + esc(e.title) + "</b><em>" + esc(sub) + '</em></div><a class="btn sm" data-ripple' + (ext ? ' target="_blank" rel="noopener"' : "") + ' href="' + href + '">' + label + "</a></div>";
   }
@@ -553,9 +558,33 @@
     obs.observe(nx, { childList: true });
   }
 
+  var HJ = [["Future Stars","Ages 4–6","1.5 hours: 1 hour pickleball + 30 min fitness"],["Development","Ages 7–10","2 hours: 1.5 hours pickleball + 30 min fitness"],["Competitive","Ages 11–14","3 hours: 2 hours pickleball + 1 hour fitness"],["Performance","Level 3.5–4.0","3 hours: 2 hours pickleball + 1 hour fitness"],["High Performance","Level 4.0+","4 hours: 1 hour fitness + 2 hours pickleball + 1 hour recovery"],["Academy Package","Level 4.0+","6 hours: morning fitness and pickleball, afternoon pickleball and recovery"]];
+  var HA = [["Future Stars","Beginner","1.5 hours: 1 hour pickleball + 30 min fitness"],["Development","Level 2.5–3.0","2 hours: 1.5 hours pickleball + 30 min fitness"],["Competitive","Level 3.0–3.5","3 hours: 2 hours pickleball + 1 hour fitness"],["Performance","Level 3.5–4.0","3 hours: 2 hours pickleball + 1 hour fitness"],["High Performance","Level 4.0+","4 hours: 1 hour fitness + 2 hours pickleball + 1 hour recovery"],["Academy Package","Level 4.0+","6 hours: morning fitness and pickleball, afternoon pickleball and recovery"]];
+  function howToSign() {
+    var nx = document.getElementById("nextup");
+    if (!nx) return false;
+    nx.className = "glass hs rv in";
+    nx.removeAttribute("aria-live");
+    var both = CAT === "home";
+    function list(a) { return a.map(function (r) { return '<div class="pr"><b>' + esc(r[0]) + " · " + esc(r[1]) + "</b><em>" + esc(r[2]) + "</em></div>"; }).join(""); }
+    nx.innerHTML = "<h3>How to sign up</h3>" +
+      "<p>Tap <b>Sign up</b> at the top of the page, choose your program and plan, and send the form. Our team will contact you to set your days.</p>" +
+      '<div class="ways"><div class="way"><b>Daily</b><span>One single session.</span></div><div class="way"><b>Weekly</b><span>One full week.</span></div><div class="way"><b>Monthly</b><span>A full month of training.</span></div></div>' +
+      "<p>Weekly and monthly plans can be <b>3 days at a time</b> or <b>5 days at a time</b>.</p>" +
+      (both ? '<div class="tg"><button type="button" data-g="j" aria-pressed="true">Junior</button><button type="button" data-g="a" aria-pressed="false">Adult</button></div>' : "") +
+      '<div class="pl">' + list(CAT === "adult" ? HA : HJ) + "</div>" +
+      "<small>One coach for every 8 players. Programs at 4.0+ need a verified 4.0 rating. If you are not verified yet, tell us in the form and we will set up an evaluation.</small>";
+    if (both) nx.addEventListener("click", function (ev) {
+      var b = ev.target.closest && ev.target.closest("button[data-g]"); if (!b) return;
+      [].forEach.call(nx.querySelectorAll(".tg button"), function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      nx.querySelector(".pl").innerHTML = list(b.getAttribute("data-g") === "a" ? HA : HJ);
+    });
+    return true;
+  }
   function nextUp() {
     var nx = document.getElementById("nextup");
     if (!nx) return;
+    if (CAT !== "camp" && howToSign()) return;
     fetch(EVENTS).then(function (r) { return r.json(); }).then(function (d) {
       var list = entries(d.events || []);
       if (list.length) ticker(nx, list);
