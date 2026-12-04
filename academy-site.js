@@ -722,6 +722,10 @@
     if (form) form.addEventListener("submit", function (ev) {
       var m = !pr.value ? "Please choose a program." : !typ ? "Please choose Daily, Weekly or Monthly." : !pl.value ? "Please choose 3 days or 5 days." : "";
       if (m) { ev.preventDefault(); ev.stopImmediatePropagation(); var e = ui.querySelector("#sx-err"); e.textContent = m; e.hidden = false; e.scrollIntoView({ block: "center", behavior: "smooth" }); }
+      else {
+        var ctl = ui.querySelectorAll("input,select"); [].forEach.call(ctl, function (c) { c.disabled = true; });
+        setTimeout(function () { [].forEach.call(ctl, function (c) { c.disabled = false; }); }, 2500);
+      }
     }, true);
     var st = document.createElement("style");
     st.textContent = "#rq .sxg{margin:0 0 12px}#rq .sxh{font:600 19px Inter,sans-serif;margin:0 0 6px}#rq .sxr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}#rq .sxd{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:8px}#rq .sxd[hidden]{display:none}" +
