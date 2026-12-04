@@ -113,7 +113,7 @@
     ".npcx .day{aspect-ratio:1/1;padding:4px 2px;align-items:center;justify-content:center;gap:4px;text-align:center;border-radius:12px;min-width:0}" +
     ".npcx .day .n{font-size:18px;line-height:1}.npcx .day .pp{justify-content:center;gap:3px;flex-wrap:wrap;max-width:100%}" +
     ".npcx .day .pp i{width:9px;height:9px;box-shadow:0 0 0 1.5px #fff}.npcx .day .pp b{font-size:10px;margin:0}.npcx .day.sel{transform:none}}" +
-    ".npcx .calkey span{display:inline-flex;align-items:center;gap:7px}.npcx .calkey i{width:12px;height:12px;border-radius:50%;background:var(--c)}";
+    ".npcx .chip[data-f=clinic],.npcx .chip[data-f=rr],.npcx .chip[data-f=event]{display:none!important}.npcx .calkey span{display:inline-flex;align-items:center;gap:7px}.npcx .calkey i{width:12px;height:12px;border-radius:50%;background:var(--c)}";
   document.head.appendChild(cc);
 
   var lc = document.createElement("style");
@@ -199,7 +199,7 @@
       fixDays();
       if (!document.getElementById("calkey")) {
         var k = document.createElement("div"); k.id = "calkey"; k.className = "calkey";
-        k.innerHTML = '<span><i style="--c:var(--pathway)"></i>Academy Pathway (Mon–Fri)</span><span><i style="--c:var(--camp)"></i>Camps</span><span><i style="--c:var(--clinic)"></i>Clinics</span><span><i style="--c:var(--rr)"></i>Round robins</span><span><i style="--c:var(--junior)"></i>Juniors</span><span><i style="--c:var(--event)"></i>Leagues &amp; events</span>';
+        k.innerHTML = '<span><i style="--c:var(--pathway)"></i>Programs (Mon–Fri)</span><span><i style="--c:var(--camp)"></i>Camps</span><span><i style="--c:var(--junior)"></i>Juniors</span>';
         g.parentNode.insertBefore(k, g.nextSibling);
       }
     }
@@ -309,6 +309,7 @@
     var grid = document.getElementById("grid"), raw = window.__raw;
     if (!grid || !raw || !grid.querySelector(".day") || grid.__wv) return false;
     grid.__wv = 1;
+    for (var ri = raw.length - 1; ri >= 0; ri--) { var rr0 = raw[ri]; if (rr0[3] !== "pathway" && rr0[3] !== "junior" && rr0[3] !== "camp") { raw.splice(ri, 1); continue; } if ((rr0[3] === "pathway" || rr0[3] === "junior") && !rr0.__s && /^\d\d:\d\d$/.test(rr0[1])) { var pp = rr0[1].split(":"), mm = (+pp[0]) * 60 + (+pp[1]) - 60; rr0[1] = ("0" + Math.floor(mm / 60)).slice(-2) + ":" + ("0" + (mm % 60)).slice(-2); rr0.__s = 1; } }
     var month = grid.parentNode, esc2 = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
     var KK = function (d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
     var D = function (k) { return new Date(k + "T12:00:00"); };
@@ -365,13 +366,13 @@
         its.forEach(function (r) { if (!groups[r[3]]) { groups[r[3]] = []; order.push(r[3]); } groups[r[3]].push(r); });
         h = crumbs([{ t: "All weeks", go: "weeks" }, { t: (W[wi] || W[0]).t, go: "week" }]) + '<div class="wkh2 one"><div><h3>' + d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) + "</h3></div></div>";
         h += '<div class="wksu"><button type="button" class="btn" data-su="day">Sign up for this day</button></div>';
-        if (inS(dk) && (f == "all" || f == "pathway")) h += '<div class="sg"><h4><i style="--c:var(--pathway)"></i>Academy Pathway</h4><div class="sr"><span class="tm">Mon–Fri</span><b>Training for all levels</b></div></div>';
+        
         order.forEach(function (t) {
           h += '<div class="sg"><h4><i style="--c:var(--' + t + ',var(--ink))"></i>' + (GN[t] || "Sessions") + "</h4>" + groups[t].map(function (r) {
             return '<div class="sr"><span class="tm">' + t12(r[1]) + '</span><b>' + esc2(cleanT(r[4])) + '</b><a class="btn sm' + (r[3] === "camp" ? " crok" : "") + '" target="_blank" rel="noopener" href="' + regUrl2(r[7]) + '">' + (r[3] === "camp" ? "Register" : "Sign up") + '</a></div>';
           }).join("") + "</div>";
         });
-        if (!order.length && !(inS(dk) && (f == "all" || f == "pathway"))) h += '<p class="wkq">Nothing scheduled this day.</p>';
+        if (!order.length) h += '<p class="wkq">Nothing scheduled this day.</p>';
       }
       box.innerHTML = h;
     }
@@ -652,7 +653,7 @@
     new MutationObserver(function () { clearTimeout(noCRt); noCRt = setTimeout(noCR, 60); }).observe(document.body, { childList: true, subtree: true });
   }
   /* ---------- Sign up form: Program and Plan dropdowns ---------- */
-  var V4 = "\nThis program needs a verified 4.0 rating. To get verified, take one of our clinics or email your tournament results to academy@usopnpc.com.";
+  var V4 = "\nThis program needs a verified 4.0 rating. Learn how to get verified on our open play page.";
   function d3(f, p) { return "3 hours total\nFitness: " + f + "\nPickleball instruction: " + p; }
   var HPT = "4 hours total\nFitness: 8:00 – 9:00 AM\nPickleball instruction: 9:00 – 11:00 AM\nRecovery: 11:00 AM – 12:00 PM";
   var PKT = "6 hours total\nMorning fitness: 8:00 – 9:00 AM\nMorning pickleball instruction: 9:00 – 11:00 AM\nAfternoon pickleball instruction: 2 hours\nRecovery: 1 hour, directly after afternoon pickleball";
@@ -728,7 +729,7 @@
     ui.addEventListener("change", function (ev) {
       var t = ev.target;
       if (t.name === "sxwho") { who = /Adult/.test(t.value) ? "adult" : "junior"; setProgs(); }
-      else if (t.id === "sx-sel") { pr.value = t.value; var inf = ui.querySelector("#sx-info"), hit = PROGS[who].filter(function (x) { return pname(x) === t.value; })[0]; inf.textContent = hit ? hit[3] : ""; inf.hidden = !hit; }
+      else if (t.id === "sx-sel") { pr.value = t.value; var inf = ui.querySelector("#sx-info"), hit = PROGS[who].filter(function (x) { return pname(x) === t.value; })[0]; inf.innerHTML = hit ? esc(hit[3]).replace("our open play page", '<a href="/open-play" target="_blank" rel="noopener" style="color:inherit;font-weight:600;text-decoration:underline">our open play page</a>') : ""; inf.hidden = !hit; }
       else if (t.name === "sxtype") { typ = t.value; setPlan(); }
       else if (t.name === "sxdays") { dys = t.value; setPlan(); }
       if (pr.value && pl.value) ui.querySelector("#sx-err").hidden = true;
