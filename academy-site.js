@@ -4,6 +4,7 @@
   var EVENTS = "https://raw.githubusercontent.com/sboni16/npc-academy/main/events.json";
   var FORM = "https://www.usopnationalpickleballcenter.com/academy-request-info";
   var HOME = "/academy", CAL = document.getElementById("calendar") ? "#calendar" : HOME + "#calendar";
+  function campName(r) { return /christmas/i.test(r[4]) ? "Christmas Camp" : "Academy Camp #2"; }
   var PATH = location.pathname, CAT = /junior/.test(PATH) ? "junior" : /adult/.test(PATH) ? "adult" : /camps/.test(PATH) ? "camp" : "home";
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
@@ -187,7 +188,9 @@
           f0 = f0 ? f0.f : "all";
           var evl = (window.__raw || []).filter(function (r) { return r[0] == k0 && (f0 == "all" || r[3] == f0); });
           var pill = document.createElement("span");
-          if (evl.length) { pill.className = "cp"; pill.innerHTML = "<b>" + evl.length + "</b><i> session" + (evl.length > 1 ? "s" : "") + "</i>"; }
+          var cn0 = evl.length && evl.every(function (r) { return r[3] === "camp"; }) ? campName(evl[0]) : "";
+          if (cn0 && evl.every(function (r) { return campName(r) === cn0; })) { pill.className = "cp"; pill.innerHTML = "<i>" + cn0 + "</i>"; }
+          else if (evl.length) { pill.className = "cp"; pill.innerHTML = "<b>" + evl.length + "</b><i> session" + (evl.length > 1 ? "s" : "") + "</i>"; }
           else if (d.classList.contains("sn") && (f0 == "all" || f0 == "pathway")) { pill.className = "cp np"; pill.innerHTML = "<i>Pathway</i>"; }
           if (pill.className) d.appendChild(pill);
         });
@@ -341,7 +344,7 @@
     function weeksList(f) {
       var out = [], pre = [];
       raw.forEach(function (r) { if (r[0] < START && r[0] >= tk && (f == "all" || r[3] == f) && pre.indexOf(r[0]) < 0) pre.push(r[0]); });
-      if (pre.length) out.push({ t: "Before Week 1", d: pre.sort() });
+      if (pre.length) { var pn = ""; raw.forEach(function (r) { if (pre.indexOf(r[0]) > -1 && (f == "all" || r[3] == f)) { var n = r[3] === "camp" ? campName(r) : "Before Week 1"; pn = pn === "" || pn === n ? n : "Before Week 1"; } }); out.push({ t: pn || "Before Week 1", d: pre.sort() }); }
       for (var i = 0; i < total; i++) { var ds = []; for (var j = 0; j < 5; j++) { var d = new Date(S); d.setDate(d.getDate() + i * 7 + j); ds.push(KK(d)); } out.push({ t: "Week " + (i + 1), d: ds }); }
       return out;
     }
